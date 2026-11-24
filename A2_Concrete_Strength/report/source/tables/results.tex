@@ -1,0 +1,19 @@
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Model & MAE & RMSE & $R^2$ & CV RMSE\\
+\midrule
+\multicolumn{5}{@{}l}{\emph{raw 8 inputs}}\\
+Linear (base) & 8.90 & 11.19 & 0.580 & 10.20$\pm$0.15\\
+Poly+Ridge & 4.98 & 6.95 & 0.838 & 6.42$\pm$0.40\\
+Rand.\ Forest & 3.51 & 5.14 & 0.911 & 5.26$\pm$0.43\\
+Grad.\ Boost & 2.95 & \textbf{4.31} & \textbf{0.938} & 4.60$\pm$0.47\\
+MLP & 3.86 & 5.40 & 0.902 & 5.33$\pm$0.35\\
+\midrule
+\multicolumn{5}{@{}l}{\emph{with engineered features (w/c ratio, log age)}}\\
+Linear (base) & 5.77 & 7.45 & 0.814 & 6.85$\pm$0.18\\
+Poly+Ridge & 3.83 & 5.49 & 0.899 & 5.45$\pm$0.50\\
+Rand.\ Forest & 3.43 & 4.99 & 0.916 & 5.14$\pm$0.37\\
+Grad.\ Boost & \textbf{2.79} & 4.49 & 0.932 & \textbf{4.48}$\pm$0.40\\
+MLP & 3.24 & 4.71 & 0.926 & 5.00$\pm$0.42\\
+\bottomrule
+\end{tabular}
