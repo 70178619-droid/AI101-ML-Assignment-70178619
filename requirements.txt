@@ -1,0 +1,21 @@
+# Tested with Python 3.13 on Linux (CPU only). Pool C notebooks also run on Google Colab / Kaggle GPUs.
+numpy==2.5.3
+pandas==3.0.5
+scikit-learn==1.9.1
+lightgbm==4.7.0
+matplotlib==3.11.2
+seaborn==0.13.2
+torch==2.15.0
+tensorflow-cpu==2.21.0
+nltk==3.10.4
+sacrebleu==2.6.0
+rouge-score==0.1.2
+sentencepiece==0.2.3
+transformers==5.24.1
+datasets==5.2.0
+pyreadr==0.5.9
+ucimlrepo==0.0.7
+arabic-reshaper==3.1.0
+python-bidi==0.6.12
+jupyter==1.1.1
+pillow==12.3.0
