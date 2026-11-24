@@ -1,0 +1,20 @@
+# Datasets and caches are never committed (see each task's data/README.md)
+*/data/*
+!*/data/README.md
+# Large model / feature files
+*.pt
+*.pth
+*.h5
+*.npz
+*.pkl
+*.ckpt
+# Python / Jupyter / LaTeX build artefacts
+__pycache__/
+.ipynb_checkpoints/
+venv/
+.venv/
+*.aux
+*.log
+*.out
+*.synctex.gz
+.DS_Store
