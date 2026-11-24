@@ -1,0 +1,164 @@
+\documentclass[10pt]{article}
+\usepackage{ai101report}
+\input{student}
+\taskid{B1}
+\tasktitle{Detecting Fraudulent Job Postings}
+\graphicspath{{./}{../../figures/}}
+\begin{document}
+\makereportheader
+
+\section{Introduction}
+Fake job advertisements are used to harvest personal data and to charge ``training'' or ``visa'' fees, and job boards need
+to filter them before candidates see them. The problem is hard because fraud is rare (4.8\% of postings) and the evidence
+is spread over free text and metadata. I built structured features (flags, missingness, text lengths, top categories)
+and TF-IDF text features in one leakage-safe pipeline, compared four classifiers with class weighting, chose each decision
+threshold on a validation split, and ran the mandatory structured/text/combined ablation. \textbf{Main finding:} LightGBM
+on combined features reaches fraud-class F1 = 0.899 and PR-AUC = 0.961 on the test set. Text alone gives F1 = 0.867 and structured
+features alone 0.834.
+
+\section{Problem Statement}
+One example is a job posting $\mathbf{x}=(\mathbf{x}_{\text{text}},\mathbf{x}_{\text{struct}})$: five free-text fields
+(title, company profile, description, requirements, benefits) plus categorical fields, binary flags and location. Learn
+$f:\mathbf{x}\mapsto y\in\{0{=}\text{real},1{=}\text{fraud}\}$. This is supervised binary classification under severe class imbalance
+(1:19.6). Success is measured by precision, recall and F1 on the fraud class and by PR-AUC, which, unlike accuracy and
+ROC-AUC, is sensitive to performance on the rare class.
+
+\section{Dataset Used}
+EMSCAD, \emph{Real or Fake Job Posting Prediction} (Vidros \emph{et al.}, University of the Aegean) \cite{emscad}, Kaggle
+\texttt{shivamb/real-or-fake-fake-jobposting-prediction}. The 17,880 postings were published on the Workable ATS in
+2012--2014, and fraudulent ones were labelled by Workable's specialists. Kaggle was unreachable from my compute environment, so the identical CSV
+(17,880 rows, 866 fraud) was loaded from a public GitHub mirror (documented in \texttt{data/README.md}). No rows were
+removed. Missing values are informative rather than errors (salary range 84\% missing, department 65\%, company profile
+18.5\%). The text was lower-cased, the dataset's anonymisation placeholders (\texttt{\#URL\_\ldots\#},
+\texttt{\#PHONE\_\ldots\#}, e-mail) were mapped to the tokens \texttt{urltoken}, \texttt{phonetoken} and \texttt{emailtoken}, and HTML remnants and
+non-letters were removed.
+
+\section{Dataset Statistics}
+\begin{table}[h]
+\centering\caption{Dataset statistics.}\label{tab:stats}
+\begin{tabularx}{\columnwidth}{@{}X>{\raggedleft\arraybackslash}p{0.5\columnwidth}@{}}
+\toprule
+Property & Value\\
+\midrule
+Samples (no rows removed) & 17,880\\
+Structured features (numeric / binary / categ.) & 10 / 12 / 6\\
+Text fields & 5 (concatenated)\\
+Class distribution & 17,014 real / 866 fraud (4.84\%)\\
+Missing (\%): salary, dept., company profile & 84.0, 64.6, 18.5\\
+Text tokens per posting (mean / median) & 387 / 361\\
+Median words: real / fraud & 355 / 225\\
+Unigram vocabulary (train) / TF-IDF dims & 77,665 / 20,000\\
+Train / validation / test & 12,516 / 2,682 / 2,682\\
+Fraud in train / val / test & 606 / 130 / 130\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{B1_eda.png}
+\caption{Missing values per column (left), text length by class (middle), and fraud rate by employment type and company logo (right; dashed line = overall rate of 4.8\%).}
+\label{fig:eda}
+\end{figure}
+
+\noindent Postings without a company logo are fraudulent 15.9\% of the time, against 2.0\% with a logo. Postings with a
+missing company profile are fraudulent 17.7\% of the time (1.9\% otherwise), and part-time postings 9.3\% of the time.
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised binary classification. One \texttt{ColumnTransformer} applies \texttt{StandardScaler} to the 10 log-length and
+word-count features, passes through the 3 flags and 9 missingness indicators, one-hot encodes the top-20 values of employment
+type, experience, education, industry, function and country (rare values grouped as \emph{infrequent}), and applies
+\texttt{TfidfVectorizer} (word 1--2-grams, 20k features, sublinear tf, English stop words) to the merged text. Models:
+\emph{Logistic Regression} (linear, interpretable), \emph{Linear SVM} (strong on sparse text), \emph{Complement Naive
+Bayes} (classic text baseline for imbalanced data; MinMax-scaled numerics) and \emph{LightGBM} (gradient-boosted trees
+that can model interactions between structured and text features).
+
+\subsection{Data Split Approach}
+Stratified 70/15/15 train/validation/test split, seed 42. Every transformer is fitted inside the pipeline on the training split only.
+Imbalance is handled with class weights on the training data (\texttt{class\_weight='balanced'} for LR/SVM,
+\texttt{scale\_pos\_weight}=19.7 for LightGBM). Hyperparameters were chosen by validation PR-AUC. The decision threshold
+was then set on the \emph{validation} set to maximise fraud F1. The test set was used once.
+
+\subsection{Parameter Settings}
+\begin{table}[h]
+\centering\caption{Hyperparameter search (validation PR-AUC).}\label{tab:hp}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.16\columnwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.27\columnwidth}@{}}
+\toprule
+Model & Search space & Selected (thr.)\\
+\midrule
+LogReg & $C\in\{0.3,1,3,10,30\}$, liblinear, balanced & $C=30$ (0.61)\\
+Linear SVM & $C\in\{0.03,0.1,0.3,1\}$, balanced & $C=1$ (0.03)\\
+Compl.\ NB & $\alpha\in\{0.03,0.1,0.3,1\}$ & $\alpha=0.03$ (0.997)\\
+LightGBM & 400 trees, lr $\{0.05,0.1\}$, leaves $\{31,63\}$, colsample 0.3 & lr 0.05, 63 leaves (0.017)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+\begin{table}[h]
+\centering\caption{Test-set results for the fraud class ($n{=}2682$, 130 fraud), thresholds from validation. Best in bold.}\label{tab:res}
+\small\setlength{\tabcolsep}{2.5pt}
+\input{tables/results}
+\end{table}
+
+\begin{table}[h]
+\centering\caption{Ablation with LightGBM (same hyperparameters, threshold re-chosen on validation for each feature set).}\label{tab:abl}
+\small\setlength{\tabcolsep}{3pt}
+\input{tables/ablation}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{B1_pr_cm.png}
+\caption{Precision--recall curves on the test set (left; dotted line = no-skill level 0.048) and LightGBM confusion matrix (right).}
+\label{fig:pr}
+\end{figure}
+
+\subsection{Analysis}
+\textbf{Why accuracy is a poor metric.} A model that always predicts ``real'' is 95.2\% accurate on the test set and
+catches no fraud at all. LightGBM's accuracy is 99.0\%, but the meaningful numbers are its 116 of 130 frauds caught
+(recall 0.892) at 12 false alarms (precision 0.906). ROC-AUC is also optimistic (0.986--0.996 for every model) because the
+huge number of true negatives dominates it. PR-AUC separates the models much better (0.863--0.961).
+
+\textbf{Does combining text and structured features help?} Yes (Table~\ref{tab:abl}). Combined features raise F1 by
++0.032 over text only (0.867$\rightarrow$0.899) and by +0.065 over structured only (0.834). PR-AUC rises from 0.923 (text) and
+0.901 (structured) to 0.961. The two views make different mistakes. Text alone is precise (0.908) but misses 22
+frauds, and the metadata (missing logo, missing profile, location) recovers 8 of them.
+
+\textbf{What signals fraud?} The largest logistic-regression text coefficients are for \emph{link urltoken} (+9.8),
+\emph{money} (+6.5), \emph{earn} (+5.1), \emph{phonetoken} (+6.0) and \emph{high school} (+5.6), which are contact details and
+easy-money language. Some company-specific tokens also appear (\emph{accion}, \emph{aptitude staffing}, \emph{hotel}),
+because a few fraudulent advertisers posted many near-identical ads. Words such as \emph{client}, \emph{reliable}
+and \emph{english} indicate real postings. Among structured features, Estonian and Polish locations and the Accounting and Oil \&
+Energy industries push towards fraud, while Writing/Editing and Health Care functions and Greek locations push
+towards real. The no-logo and missing-profile signals from the EDA are partly absorbed by the text features (an empty profile
+contributes no profile words).
+
+\textbf{False positives.} LightGBM raised 12 false alarms. The top-scoring ones are a ``Receptionist'' (score 0.87) and an
+``Accounting Clerk \$15/hr'' (0.47), both in San Antonio, TX, both with no logo and no company profile. Others are a
+``Warehouse Office Manager'' and a ``Sales Consultant'' with no profile. These real ads look like the typical fraud
+pattern: low-skill US office jobs, pay mentioned in the title, and no employer branding. Separating them would need
+external information such as employer verification.
+
+\textbf{Limitations.} Some of the strongest n-grams are advertiser names, so performance on fraudsters not seen in training
+is probably lower. A split grouped by company would be a stricter test.
+
+\section{Conclusion}
+Text and metadata are complementary: LightGBM on both reaches fraud F1 0.899 and PR-AUC 0.961, clearly above either view
+alone, and threshold tuning on validation balances 12 false alarms against 14 misses. Next I would use a company-grouped
+split and sentence embeddings to reduce reliance on advertiser-specific words.
+
+\unnumberedsection{AI Use Disclosure}
+\input{ai_disclosure}
+
+\begingroup\small
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}
+\bibitem{emscad} S.~Vidros, C.~Kolias, G.~Kambourakis, and L.~Akoglu, ``Automatic detection of online recruitment frauds: Characteristics, methods, and a public dataset,'' \emph{Future Internet}, vol.~9, no.~1, p.~6, 2017. Kaggle: shivamb/real-or-fake-fake-jobposting-prediction.
+\bibitem{lgbm} G.~Ke \emph{et al.}, ``LightGBM: A highly efficient gradient boosting decision tree,'' in \emph{NeurIPS}, 2017.
+\bibitem{sklearn} F.~Pedregosa \emph{et al.}, ``Scikit-learn: Machine learning in Python,'' \emph{JMLR}, vol.~12, pp.~2825--2830, 2011.
+\end{thebibliography}
+\endgroup
+\end{document}
