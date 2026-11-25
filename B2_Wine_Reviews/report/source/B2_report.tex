@@ -1,0 +1,147 @@
+\documentclass[10pt]{article}
+\usepackage{ai101report}
+\input{student}
+\taskid{B2}
+\tasktitle{Predicting Wine Critic Scores from Tasting Notes and Metadata}
+\graphicspath{{./}{../../figures/}}
+\begin{document}
+\makereportheader
+
+\section{Introduction}
+WineEnthusiast critics score wines on a 100-point scale, and retailers, importers and consumers use these scores to set
+prices and choose wines. A model that predicts the score from the tasting note and basic metadata shows how much of a
+critic's judgement is expressed in the words they write, and could pre-score unrated wines. I de-duplicated 130k reviews,
+built log-price, top-$N$ categorical and TF-IDF features in one pipeline, compared a mean baseline with Ridge, Linear SVR
+and LightGBM, and ran the metadata/text/combined ablation. \textbf{Main finding:} LightGBM on combined features reaches MAE
+= 1.109 points and $R^2$ = 0.788 on the test set (mean baseline MAE 2.529). The tasting note alone explains much more
+($R^2$ 0.721) than price and origin alone (0.489).
+
+\section{Problem Statement}
+One example is a review $\mathbf{x}=(\text{description},\ \text{price},\ \text{country},\ \text{province},\ \text{variety},\
+\text{winery},\ \text{taster})$. Learn $f:\mathbf{x}\mapsto y\in[80,100]$, the points awarded. This is supervised
+regression. Metrics: MAE (primary, in points), RMSE and $R^2$ on the test set. Constraints: the target is narrow
+(sd 3.1 points) and concentrated around 88, price is 7\% missing, categorical fields have thousands of levels (e.g.\ wineries),
+and the raw file contains many duplicate reviews.
+
+\section{Dataset Used}
+Wine Reviews, Kaggle \texttt{zynicide/wine-reviews}, file \texttt{winemag-data-130k-v2.csv} \cite{wine}: 129,971 reviews
+scraped from WineEnthusiast in 2017 (licence CC BY-NC-SA 4.0). Kaggle was unreachable from my compute environment, so the
+identical file (129,971$\times$13) was loaded from the TidyTuesday GitHub mirror \cite{tidy}. \textbf{Cleaning:} 9,983 exact
+duplicate rows were removed \emph{before} splitting, leaving 119,988 reviews. No further rows shared both description and title.
+Features: $\log(\text{price})$ with median imputation and a missing indicator; one-hot top-$N$ categories (country 20,
+province 40, variety 60, winery 200, taster 25; rare values become \emph{infrequent}); TF-IDF of the description (word 1--2-grams, 30k
+features, sublinear tf, min\_df 3).
+
+\section{Dataset Statistics}
+\begin{table}[h]
+\centering\caption{Dataset statistics (after de-duplication).}\label{tab:stats}
+\begin{tabularx}{\columnwidth}{@{}X>{\raggedleft\arraybackslash}p{0.47\columnwidth}@{}}
+\toprule
+Property & Value\\
+\midrule
+Samples (raw / de-duplicated) & 129,971 / 119,988\\
+Features (numeric / categ. / text) & 1 (+1 flag) / 5 / 1\\
+Target range, mean $\pm$ sd & 80--100, 88.44 $\pm$ 3.09\\
+Missing: price / taster / region\_2 & 7.0\% / 20.8\% / 61.0\%\\
+$r$(points, log price) / $r$(points, words) & 0.618 / 0.522\\
+Top countries & US 50,457; France 20,353; Italy 17,940\\
+Unigram vocabulary (train) / TF-IDF dims & 28,827 / 30,000\\
+Train / validation / test & 95,990 / 11,999 / 11,999\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{B2_eda.png}
+\caption{Points distribution, price and $\log$ price, points vs $\log$ price, top-10 countries, and points vs description length.}
+\label{fig:eda}
+\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised regression. Models: a \emph{mean-prediction baseline}; \emph{Ridge} (L2-regularised linear model on sparse
+TF-IDF and one-hot features, interpretable word weights); \emph{Linear SVR} (absolute-error loss, robust to outliers;
+features scaled to unit variance without centring); and \emph{LightGBM} (gradient-boosted trees that can model price $\times$ word interactions). All
+models share one \texttt{ColumnTransformer}.
+
+\subsection{Data Split Approach}
+Random 80/10/10 train/validation/test split after de-duplication, seed 42. The imputer, one-hot encoders and TF-IDF
+vocabulary are fitted on the training split only, inside the pipeline. Hyperparameters were selected by validation MAE, and the
+test set was used once. Section 6 measures what skipping the de-duplication step would have done.
+
+\subsection{Parameter Settings}
+\begin{table}[h]
+\centering\caption{Hyperparameters (selected by validation MAE).}\label{tab:hp}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.17\columnwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.24\columnwidth}@{}}
+\toprule
+Model & Search space & Selected\\
+\midrule
+Mean & none & --\\
+Ridge & $\alpha\in\{0.3,1,3,10\}$ & $\alpha=1$\\
+Linear SVR & $C\in\{0.003,0.01,0.03\}$, $\epsilon=0$ & $C=0.03$\\
+LightGBM & 400 trees, lr 0.1, leaves $\{63,127\}$, colsample 0.2, max\_bin 63 & 127 leaves\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+\begin{table}[h]
+\centering\caption{Test-set results ($n{=}11{,}999$, points) and ablations. Best in bold.}\label{tab:res}
+\small\setlength{\tabcolsep}{3pt}
+\input{tables/results}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{B2_residuals.png}
+\caption{LightGBM test predictions vs actual points (left, jittered) and residuals (right). Predictions are pulled towards the
+mean: low scores are over-predicted and high scores under-predicted.}
+\label{fig:res}
+\end{figure}
+
+\subsection{Analysis}
+\textbf{How much does the tasting note add?} With LightGBM, metadata alone (price, origin, variety, winery, taster) gives MAE
+1.737 and $R^2$ 0.489. Text alone gives MAE 1.284 and $R^2$ 0.721. Combining them gives 1.109 and 0.788. The note adds
+0.30 of $R^2$ on top of price and origin, while metadata adds 0.07 on top of the note. Ridge shows the same pattern
+(0.446 / 0.716 / 0.777). The critic's words carry most of the information, with price as the main complementary signal.
+
+\textbf{Which words push the score up or down?} In text-only Ridge, the largest positive coefficients are \emph{beautiful}
+(+9.3), \emph{gorgeous}, \emph{superb}, \emph{delicious}, \emph{complex}, \emph{stunning}, \emph{opulent} and \emph{long}
+(finish). Drinking-window years (\emph{2025}, \emph{2030}) and \emph{years} also push scores up, because only age-worthy wines get a
+cellaring recommendation. Negative words describe faults or simplicity: \emph{lacks} ($-6.6$), \emph{strange},
+\emph{odd}, \emph{watery}, \emph{sour}, \emph{weak}, \emph{simple}, \emph{thin}, \emph{unfortunately} and \emph{flat}.
+
+\textbf{Why are the extremes predicted worst?} LightGBM's MAE is 1.40 for 80--84 points and 1.95 for 95--100, against 0.99
+for 85--89 and 1.15 for 90--94. The mean residuals are $-1.16$ for 80--84 and $+1.89$ for 95--100, so low wines are over-predicted
+and great wines under-predicted. This is regression to the mean. A squared- or absolute-error model predicts a conditional
+average, and when features are only partly informative that average lies closer to the global mean (88.4) than the
+true value. Extremes are also rare (1,216 and 236 test reviews), so the model has few examples of what distinguishes a 97 from a 93.
+
+\textbf{What would have happened without de-duplication?} Splitting the raw file in the same way puts 1,576 test reviews
+(12.1\%) whose identical description is also in the training set. Ridge would then report MAE 1.131 instead of 1.142. On the
+leaked rows its error is only 0.916, against 1.161 on unseen rows, because the model partly memorises the n-grams of
+reviews it has seen. The leak makes the test score look better than real performance on new reviews.
+
+\textbf{Limitations.} Tasters have personal vocabularies, so the model partly identifies the writer. Text written by the
+critic who also gave the score is not available before tasting, so this model explains scores rather than forecasting them.
+
+\section{Conclusion}
+Combining tasting-note TF-IDF with price and origin lets LightGBM predict critic scores within 1.1 points on average ($R^2$
+0.79), and the text alone explains far more than metadata. Extremes remain under-fitted because of regression to the mean.
+Next I would try sentence embeddings and a quantile or ordinal loss for the tails.
+
+\unnumberedsection{AI Use Disclosure}
+\input{ai_disclosure}
+
+\begingroup\small
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}
+\bibitem{wine} Z.~Thoutt, ``Wine Reviews,'' Kaggle dataset zynicide/wine-reviews (scraped from winemag.com), 2017.
+\bibitem{tidy} R for Data Science community, TidyTuesday 2019-05-28 ``Wine ratings'' (mirror of \texttt{winemag-data-130k-v2.csv}), GitHub, 2019.
+\bibitem{lgbm} G.~Ke \emph{et al.}, ``LightGBM: A highly efficient gradient boosting decision tree,'' in \emph{NeurIPS}, 2017.
+\bibitem{sklearn} F.~Pedregosa \emph{et al.}, ``Scikit-learn: Machine learning in Python,'' \emph{JMLR}, vol.~12, pp.~2825--2830, 2011.
+\end{thebibliography}
+\endgroup
+\end{document}

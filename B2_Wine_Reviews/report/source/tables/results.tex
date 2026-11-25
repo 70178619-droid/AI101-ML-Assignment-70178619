@@ -1,0 +1,15 @@
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Model & MAE & RMSE & $R^2$ & Val MAE\\
+\midrule
+Mean baseline & 2.529 & 3.092 & 0.000 & 2.525\\
+Ridge & 1.142 & 1.460 & 0.777 & 1.155\\
+Linear SVR & 1.369 & 1.745 & 0.682 & 1.364\\
+LightGBM & \textbf{1.109} & \textbf{1.423} & \textbf{0.788} & 1.120\\
+\midrule
+LightGBM, metadata only & 1.737 & 2.210 & 0.489 & --\\
+LightGBM, text only & 1.284 & 1.633 & 0.721 & --\\
+Ridge, metadata only & 1.818 & 2.301 & 0.446 & --\\
+Ridge, text only & 1.299 & 1.647 & 0.716 & --\\
+\bottomrule
+\end{tabular}
