@@ -1,0 +1,156 @@
+\documentclass[10pt]{article}
+\usepackage{ai101report}
+\input{student}
+\taskid{B3}
+\tasktitle{Predicting Star Ratings of E-Commerce Clothing Reviews}
+\graphicspath{{./}{../../figures/}}
+\begin{document}
+\makereportheader
+
+\section{Introduction}
+Online retailers receive thousands of free-text reviews. Predicting the star rating from the text lets them score
+feedback that arrives without stars (e-mails, chat, social media) and spot unhappy customers early. The difficulty is that
+ratings are ordinal, heavily skewed towards 5, and adjacent levels are subjective. I combined TF-IDF text features with
+reviewer and product metadata, compared three linear and tree models with and without class weighting, ran the
+structured/text/combined ablation, and re-framed the task into three sentiment classes. \textbf{Main finding:}
+class-weighted logistic regression reaches macro-F1 = 0.492 (accuracy 0.639) on five classes. 82\% of its errors are off by exactly
+one star, and the structured features add only +0.004 macro-F1 over text alone.
+
+\section{Problem Statement}
+One example is a review $\mathbf{x}=(\text{title}+\text{text},\ \text{age},\ \text{positive-feedback count},\ \text{division},\
+\text{department},\ \text{class})$. Learn $f:\mathbf{x}\mapsto y\in\{1,\dots,5\}$ stars. This is supervised multi-class
+classification with an ordinal target and strong imbalance (55\% of reviews are 5 stars, 3.6\% are 1 star). The primary metric is macro-F1,
+supported by ordinal MAE (mean $|\hat y-y|$ in stars), which credits near misses. \textbf{Leakage rule:} the column
+\emph{Recommended IND} is excluded. The customer fills it in at the same moment as the rating, so it would not exist when
+a prediction is needed, and it nearly restates the label: 99.8\% of 5-star reviews recommend the item against 1.8\% of
+1-star reviews.
+
+\section{Dataset Used}
+Women's E-Commerce Clothing Reviews, Kaggle \texttt{nicapotato/womens-ecommerce-}\allowbreak\texttt{clothing-reviews} \cite{wcr} (CC0), real
+anonymised reviews from an online clothing retailer with the company name replaced by ``retailer''. Kaggle was unreachable from my compute environment,
+so the identical CSV (23,486 rows) was loaded from a public GitHub mirror (see \texttt{data/README.md}). \textbf{Cleaning:}
+845 rows with empty review text were dropped (22,641 remain). The title (missing in 2,966 rows) and the text were merged into one
+field. The 13 rows with missing product categories got the category ``missing''. Features: TF-IDF of the merged text;
+age; $\log(1+\text{positive-feedback count})$; $\log$ review length; one-hot division, department and class.
+
+\section{Dataset Statistics}
+\begin{table}[h]
+\centering\caption{Dataset statistics.}\label{tab:stats}
+\begin{tabularx}{\columnwidth}{@{}X>{\raggedleft\arraybackslash}p{0.5\columnwidth}@{}}
+\toprule
+Property & Value\\
+\midrule
+Samples (raw / after cleaning) & 23,486 / 22,641\\
+Features (numeric / categ. / text) & 3 / 3 / 1 (title + review)\\
+Rating counts 1/2/3/4/5 & 821 / 1,549 / 2,823 / 4,908 / 12,540\\
+Missing: title / categories & 2,966 / 13 rows\\
+Median words by rating 1--5 & 60 / 65 / 68 / 67 / 58\\
+Unigram vocabulary (train) / TF-IDF dims & 12,640 / 30,000\\
+Train / validation / test & 15,848 / 3,396 / 3,397\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{B3_eda.png}
+\caption{Rating distribution, review length by rating, reviewer age, and rating shares by department.}
+\label{fig:eda}
+\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised multi-class (ordinal) classification. A \texttt{ColumnTransformer} applies TF-IDF (word 1--2-grams, 30k
+features, sublinear tf, min\_df 2) to the text, median imputation and \texttt{StandardScaler} to the three numeric
+features, and \texttt{OneHotEncoder} to the three categories. Models: multinomial \emph{Logistic Regression}, \emph{Linear
+SVM} (one-vs-rest) and \emph{LightGBM}. Each is trained with \texttt{class\_weight=None} and \texttt{'balanced'}.
+
+\subsection{Data Split Approach}
+Stratified 70/15/15 train/validation/test split, seed 42, after removing empty reviews. Every transformer is fitted on the
+training split only. Hyperparameters and the weighting choice were selected by validation macro-F1, and the test set was used
+once. The 3-class model uses the same split, with labels mapped to negative (1--2), neutral (3) and positive (4--5).
+
+\subsection{Parameter Settings}
+\begin{table}[h]
+\centering\caption{Hyperparameters (validation macro-F1; selected: no weights / balanced).}\label{tab:hp}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.17\columnwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.26\columnwidth}@{}}
+\toprule
+Model & Search space & Selected\\
+\midrule
+LogReg & $C\in\{0.3,1,3,10\}$, multinomial, L2 & $C=10$ / $C=1$\\
+Linear SVM & $C\in\{0.03,0.1,0.3,1\}$, one-vs-rest & $C=1$ / $C=0.1$\\
+LightGBM & 300 trees, lr 0.1, leaves $\{31,63\}$, colsample 0.3 & 31 / 31\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+\begin{table}[h]
+\centering\caption{Test-set results, 5 classes ($n{=}3397$). Best in bold. Majority-class accuracy: 0.554.}\label{tab:res}
+\small\setlength{\tabcolsep}{4pt}
+\input{tables/results}
+\end{table}
+
+\begin{table}[h]
+\centering\caption{Ablation with balanced Logistic Regression ($C=1$).}\label{tab:abl}
+\small\setlength{\tabcolsep}{4pt}
+\input{tables/ablation}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{B3_confusion.png}
+\caption{Test confusion matrix of balanced Logistic Regression: counts (left) and row-normalised recall (right).}
+\label{fig:cm}
+\end{figure}
+
+\subsection{Analysis}
+\textbf{Model choice and weighting.} Class weighting raised validation macro-F1 for all three models (LR
+0.447$\rightarrow$0.496, SVM 0.445$\rightarrow$0.493, LightGBM 0.435$\rightarrow$0.463). On the test set, weighted LR has the best macro-F1
+(0.492). Its per-class recall for 1--5 stars is 0.480, 0.328, 0.453, 0.484 and 0.791, against 0.244, 0.241, 0.408, 0.394 and 0.883
+without weights. Weighting moves recall from the 5-star majority to the rare classes at a cost of 1.2 points of accuracy. The
+weighted SVM has the best accuracy (0.656) and ordinal MAE (0.427).
+
+\textbf{Which ratings are confused, and is it the model or the labels?} The most confused pairs are 4$\leftrightarrow$5
+(542 test reviews), 3$\leftrightarrow$4 (207) and 2$\leftrightarrow$3 (183). 82.4\% of all errors are off by one star.
+These are largely label ambiguity: the most indicative words for 4 and 5 stars overlap (\emph{great} is a top word for
+both; 4 adds hedges such as \emph{little}, \emph{bit} and \emph{my only}). Example: ``\emph{Just sew the gap \ldots it totally gaps
+\ldots easy fix for a blouse that otherwise works}'' is labelled 5 but reads like a 4. True modelling failures are rarer.
+``\emph{Ripped as I put them on. These are very flattering thick leggings \ldots}'' is a 2-star review predicted as 5,
+because the positive vocabulary outweighs one sentence describing the defect. A bag-of-n-grams model cannot tell
+which part of a mixed review is decisive. A third example, ``\emph{Should have believed the negative reviews \ldots}'' (true 2,
+predicted 3), mixes praise for the design with fit complaints, which are the typical words of 3-star reviews (\emph{however},
+\emph{but}, \emph{returning it}).
+
+\textbf{Do structured features help?} Hardly. Text alone reaches macro-F1 0.488. Adding age, feedback count, length and
+categories gives 0.492 (+0.004), while structured features alone give macro-F1 0.199 and accuracy 0.270, far below the
+majority-class accuracy of 0.554. Rating shares are similar across departments except the small Trend department (Fig.~\ref{fig:eda}), and review length
+varies little across ratings, so the metadata carries almost no information about the rating.
+
+\textbf{Is the 3-class framing more useful?} The same model on negative/neutral/positive reaches accuracy 0.818 and
+macro-F1 0.653, with recall 0.606 for negative, 0.545 for neutral and 0.891 for positive reviews. Collapsing the 5-class predictions gives
+0.822 accuracy and 0.639 macro-F1, so training directly on 3 classes adds +0.014 macro-F1. For a business the 3-class view
+is more actionable: it isolates the unhappy customers worth contacting and removes the subjective 4-vs-5 boundary, which
+causes most of the 5-class errors.
+
+\textbf{Limitations.} Rare classes are small (123 one-star reviews in the test set), so their recall estimates are noisy.
+Bag-of-words features ignore negation scope and discourse (``\emph{but}'').
+
+\section{Conclusion}
+Text carries almost all of the signal for star ratings. Class weighting is needed to recover the rare classes, and most
+remaining errors are adjacent-star ambiguities rather than model failures. A 3-class sentiment model is the more reliable
+product. Next I would fine-tune a transformer (e.g.\ DistilBERT) with an ordinal loss to handle mixed reviews.
+
+\unnumberedsection{AI Use Disclosure}
+\input{ai_disclosure}
+
+\begingroup\small
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}
+\bibitem{wcr} N.~Brooks, ``Women's E-Commerce Clothing Reviews,'' Kaggle (nicapotato/ womens-ecommerce-clothing-reviews), 2018.
+\bibitem{lgbm} G.~Ke \emph{et al.}, ``LightGBM: A highly efficient gradient boosting decision tree,'' in \emph{NeurIPS}, 2017.
+\bibitem{sklearn} F.~Pedregosa \emph{et al.}, ``Scikit-learn: Machine learning in Python,'' \emph{JMLR}, vol.~12, pp.~2825--2830, 2011.
+\end{thebibliography}
+\endgroup
+\end{document}
