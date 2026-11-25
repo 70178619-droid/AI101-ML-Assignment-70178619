@@ -1,0 +1,68 @@
+# AI101 ML Assignment: Training ML Models on Three Data Modalities
+
+| | |
+|---|---|
+| **Name** | STUDENT NAME |
+| **Roll No.** | ROLLNO |
+| **Section** | SECTION |
+| **Course** | AI-101 Introduction to Artificial Intelligence, Fall 2026 (Dr. Muhammad Awais) |
+| **Graded tasks** | **A1** (Pool A), **B1** (Pool B), **C3** (Pool C) |
+| **Bonus tasks** | A2, A3, B2, B3, C1, C2 (all nine attempted) |
+
+## Tasks
+
+| ID | Task | Notebook | Report | Headline test result |
+|---|---|---|---|---|
+| A1 | Breast cancer diagnosis | [A1_notebook.ipynb](A1_Breast_Cancer/A1_notebook.ipynb) | [PDF](A1_Breast_Cancer/report/ROLLNO_A1_Report.pdf) | RBF-SVM F1 0.963, ROC-AUC 0.993; recall 0.976 at tuned threshold |
+| A2 | Concrete compressive strength | [A2_notebook.ipynb](A2_Concrete_Strength/A2_notebook.ipynb) | [PDF](A2_Concrete_Strength/report/ROLLNO_A2_Report.pdf) | Gradient boosting RMSE 4.31-4.49 MPa, R² 0.93 |
+| A3 | Dry bean variety recognition | [A3_notebook.ipynb](A3_Dry_Bean/A3_notebook.ipynb) | [PDF](A3_Dry_Bean/report/ROLLNO_A3_Report.pdf) | RBF-SVM macro-F1 0.937 |
+| B1 | Fraudulent job-posting detection | [B1_notebook.ipynb](B1_Fake_Job_Postings/B1_notebook.ipynb) | [PDF](B1_Fake_Job_Postings/report/ROLLNO_B1_Report.pdf) | LightGBM fraud F1 0.899, PR-AUC 0.961 |
+| B2 | Wine critic-score prediction | [B2_notebook.ipynb](B2_Wine_Reviews/B2_notebook.ipynb) | [PDF](B2_Wine_Reviews/report/ROLLNO_B2_Report.pdf) | B2_RESULT |
+| B3 | Clothing review star rating | [B3_notebook.ipynb](B3_Clothing_Reviews/B3_notebook.ipynb) | [PDF](B3_Clothing_Reviews/report/ROLLNO_B3_Report.pdf) | B3_RESULT |
+| C1 | English → Urdu translation | [C1_notebook.ipynb](C1_English_Urdu_Translation/C1_notebook.ipynb) | [PDF](C1_English_Urdu_Translation/report/ROLLNO_C1_Report.pdf) | C1_RESULT |
+| C2 | XSum news summarisation | [C2_notebook.ipynb](C2_News_Summarisation/C2_notebook.ipynb) | [PDF](C2_News_Summarisation/report/ROLLNO_C2_Report.pdf) | C2_RESULT |
+| C3 | Flickr8k image captioning | [C3_notebook.ipynb](C3_Image_Captioning/C3_notebook.ipynb) | [PDF](C3_Image_Captioning/report/ROLLNO_C3_Report.pdf) | C3_RESULT |
+
+## Repository layout
+
+```
+AI101-ML-Assignment-ROLLNO/
+├── README.md
+├── AI_DISCLOSURE.md
+├── requirements.txt
+├── .gitignore
+└── <TaskID>_<Name>/
+    ├── <TaskID>_notebook.ipynb   executed, with outputs
+    ├── results.json              every number reported, written by the notebook
+    ├── figures/                  figures saved by the notebook
+    ├── data/README.md            how to obtain the dataset (data is not committed)
+    └── report/
+        ├── ROLLNO_<TaskID>_Report.pdf
+        └── source/               LaTeX source (two-column template, compiles with pdflatex or on Overleaf)
+```
+
+## How to run
+
+```bash
+pip install -r requirements.txt
+# put each dataset where its data/README.md says (several notebooks download automatically)
+cd A1_Breast_Cancer && jupyter nbconvert --to notebook --execute --inplace A1_notebook.ipynb
+```
+
+Each notebook runs top to bottom, saves its figures to `figures/` and writes `results.json`. Every number in the reports
+comes from these files (the results tables in the reports are generated from `results.json`).
+
+**Reproducibility.** Random seed 42 everywhere (NumPy, scikit-learn, PyTorch, TensorFlow). All scalers, encoders,
+vectorisers, tokenisers and vocabularies are fitted on the training split only; each test set is used once.
+
+**Compute.** All notebooks were executed on a 2-core x86-64 CPU without a GPU (Python 3.13). Pool A and B run in
+1-30 minutes each. Pool C models were trained on CPU with the epoch budgets stated in each report; on a Colab/Kaggle GPU
+they run much faster (the code uses CUDA automatically when available).
+
+**Data sources.** Where the official host (UCI, Kaggle) was unreachable from the compute environment, the notebooks fall
+back to byte-identical public mirrors (CRAN packages for UCI tables, GitHub mirrors for Kaggle CSVs and Flickr8k). Each
+`data/README.md` lists the official source and the mirror.
+
+## AI use
+
+See [AI_DISCLOSURE.md](AI_DISCLOSURE.md).
