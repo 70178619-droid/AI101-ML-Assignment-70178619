@@ -17,11 +17,11 @@
 | A2 | Concrete compressive strength | [A2_notebook.ipynb](A2_Concrete_Strength/A2_notebook.ipynb) | [PDF](A2_Concrete_Strength/report/ROLLNO_A2_Report.pdf) | Gradient boosting RMSE 4.31-4.49 MPa, R² 0.93 |
 | A3 | Dry bean variety recognition | [A3_notebook.ipynb](A3_Dry_Bean/A3_notebook.ipynb) | [PDF](A3_Dry_Bean/report/ROLLNO_A3_Report.pdf) | RBF-SVM macro-F1 0.937 |
 | B1 | Fraudulent job-posting detection | [B1_notebook.ipynb](B1_Fake_Job_Postings/B1_notebook.ipynb) | [PDF](B1_Fake_Job_Postings/report/ROLLNO_B1_Report.pdf) | LightGBM fraud F1 0.899, PR-AUC 0.961 |
-| B2 | Wine critic-score prediction | [B2_notebook.ipynb](B2_Wine_Reviews/B2_notebook.ipynb) | [PDF](B2_Wine_Reviews/report/ROLLNO_B2_Report.pdf) | B2_RESULT |
-| B3 | Clothing review star rating | [B3_notebook.ipynb](B3_Clothing_Reviews/B3_notebook.ipynb) | [PDF](B3_Clothing_Reviews/report/ROLLNO_B3_Report.pdf) | B3_RESULT |
-| C1 | English → Urdu translation | [C1_notebook.ipynb](C1_English_Urdu_Translation/C1_notebook.ipynb) | [PDF](C1_English_Urdu_Translation/report/ROLLNO_C1_Report.pdf) | C1_RESULT |
-| C2 | XSum news summarisation | [C2_notebook.ipynb](C2_News_Summarisation/C2_notebook.ipynb) | [PDF](C2_News_Summarisation/report/ROLLNO_C2_Report.pdf) | C2_RESULT |
-| C3 | Flickr8k image captioning | [C3_notebook.ipynb](C3_Image_Captioning/C3_notebook.ipynb) | [PDF](C3_Image_Captioning/report/ROLLNO_C3_Report.pdf) | C3_RESULT |
+| B2 | Wine critic-score prediction | [B2_notebook.ipynb](B2_Wine_Reviews/B2_notebook.ipynb) | [PDF](B2_Wine_Reviews/report/ROLLNO_B2_Report.pdf) | LightGBM MAE 1.109 points, R² 0.788 |
+| B3 | Clothing review star rating | [B3_notebook.ipynb](B3_Clothing_Reviews/B3_notebook.ipynb) | [PDF](B3_Clothing_Reviews/report/ROLLNO_B3_Report.pdf) | Balanced LogReg macro-F1 0.492 (5-class), 0.653 (3-class) |
+| C1 | English → Urdu translation | [C1_notebook.ipynb](C1_English_Urdu_Translation/C1_notebook.ipynb) | [PDF](C1_English_Urdu_Translation/report/ROLLNO_C1_Report.pdf) | *pending: notebook ready, needs Hugging Face access to run* |
+| C2 | XSum news summarisation | [C2_notebook.ipynb](C2_News_Summarisation/C2_notebook.ipynb) | [PDF](C2_News_Summarisation/report/ROLLNO_C2_Report.pdf) | *pending: notebook ready, needs Hugging Face access to run* |
+| C3 | Flickr8k image captioning | [C3_notebook.ipynb](C3_Image_Captioning/C3_notebook.ipynb) | [PDF](C3_Image_Captioning/report/ROLLNO_C3_Report.pdf) | InceptionV3 + beam-5 BLEU-1 0.601, BLEU-4 0.196 |
 
 ## Repository layout
 
