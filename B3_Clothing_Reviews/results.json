@@ -1,0 +1,368 @@
+{
+  "seed": 42,
+  "python": "3.13.18",
+  "sklearn": "1.9.1",
+  "lightgbm": "4.7.0",
+  "n_raw": 23486,
+  "n_dropped_empty_text": 845,
+  "n_clean": 22641,
+  "missing_after": {
+    "Age": 0,
+    "Positive Feedback Count": 0,
+    "Division Name": 13,
+    "Department Name": 13,
+    "Class Name": 13,
+    "Title": 2966
+  },
+  "rating_counts": {
+    "1": 821,
+    "2": 1549,
+    "3": 2823,
+    "4": 4908,
+    "5": 12540
+  },
+  "recommend_vs_rating": {
+    "0": {
+      "1": 806,
+      "2": 1455,
+      "3": 1653,
+      "4": 164,
+      "5": 23
+    },
+    "1": {
+      "1": 15,
+      "2": 94,
+      "3": 1170,
+      "4": 4744,
+      "5": 12517
+    }
+  },
+  "words_by_rating": {
+    "1": 60.0,
+    "2": 65.0,
+    "3": 68.0,
+    "4": 67.0,
+    "5": 58.0
+  },
+  "age": {
+    "count": 22641.0,
+    "mean": 43.28037630846694,
+    "std": 12.326979537692784,
+    "min": 18.0,
+    "25%": 34.0,
+    "50%": 41.0,
+    "75%": 52.0,
+    "max": 99.0
+  },
+  "split": [
+    15848,
+    3396,
+    3397
+  ],
+  "vocab_unigrams_train": 12640,
+  "val": {
+    "Logistic Regression | None": {
+      "val_macro_f1": 0.44674020679796245,
+      "best_params": {
+        "C": 10
+      },
+      "sec": 24.5
+    },
+    "Logistic Regression | balanced": {
+      "val_macro_f1": 0.4955644494170156,
+      "best_params": {
+        "C": 1
+      },
+      "sec": 23.8
+    },
+    "Linear SVM | None": {
+      "val_macro_f1": 0.44490827096082314,
+      "best_params": {
+        "C": 1
+      },
+      "sec": 14.2
+    },
+    "Linear SVM | balanced": {
+      "val_macro_f1": 0.49273916981242766,
+      "best_params": {
+        "C": 0.1
+      },
+      "sec": 15.8
+    },
+    "LightGBM | None": {
+      "val_macro_f1": 0.4349222899834532,
+      "best_params": {
+        "n": 300,
+        "lr": 0.1,
+        "nl": 31
+      },
+      "sec": 355.9
+    },
+    "LightGBM | balanced": {
+      "val_macro_f1": 0.4627330117783264,
+      "best_params": {
+        "n": 300,
+        "lr": 0.1,
+        "nl": 31
+      },
+      "sec": 432.9
+    }
+  },
+  "test": {
+    "Logistic Regression | None": {
+      "accuracy": 0.6505740359140418,
+      "macro_f1": 0.4571471741236811,
+      "weighted_f1": 0.6344456490455624,
+      "ordinal_mae": 0.4321460111863409,
+      "recall_1": 0.24390243902439024,
+      "recall_2": 0.2413793103448276,
+      "recall_3": 0.4080188679245283,
+      "recall_4": 0.39348710990502034,
+      "recall_5": 0.8830409356725146
+    },
+    "Logistic Regression | balanced": {
+      "accuracy": 0.6390933176332058,
+      "macro_f1": 0.4920511999908019,
+      "weighted_f1": 0.6477076442529192,
+      "ordinal_mae": 0.4424492198999117,
+      "recall_1": 0.4796747967479675,
+      "recall_2": 0.3275862068965517,
+      "recall_3": 0.4528301886792453,
+      "recall_4": 0.4843962008141113,
+      "recall_5": 0.7905369484316853
+    },
+    "Linear SVM | None": {
+      "accuracy": 0.6476302619958787,
+      "macro_f1": 0.4329649775439881,
+      "weighted_f1": 0.6255580832959671,
+      "ordinal_mae": 0.4468648807771563,
+      "recall_1": 0.2032520325203252,
+      "recall_2": 0.22844827586206898,
+      "recall_3": 0.375,
+      "recall_4": 0.3622795115332429,
+      "recall_5": 0.9016480595427964
+    },
+    "Linear SVM | balanced": {
+      "accuracy": 0.6561672063585516,
+      "macro_f1": 0.4823697079686099,
+      "weighted_f1": 0.6447012284317362,
+      "ordinal_mae": 0.42655284074183103,
+      "recall_1": 0.44715447154471544,
+      "recall_2": 0.33620689655172414,
+      "recall_3": 0.4481132075471698,
+      "recall_4": 0.3283582089552239,
+      "recall_5": 0.8846358320042531
+    },
+    "LightGBM | None": {
+      "accuracy": 0.651751545481307,
+      "macro_f1": 0.4311156915854382,
+      "weighted_f1": 0.6262889069703814,
+      "ordinal_mae": 0.4433323520753606,
+      "recall_1": 0.15447154471544716,
+      "recall_2": 0.21120689655172414,
+      "recall_3": 0.39858490566037735,
+      "recall_4": 0.36092265943012214,
+      "recall_5": 0.9096225412014886
+    },
+    "LightGBM | balanced": {
+      "accuracy": 0.6340889019723285,
+      "macro_f1": 0.45934835908522686,
+      "weighted_f1": 0.6296219589533025,
+      "ordinal_mae": 0.4489255225198705,
+      "recall_1": 0.25203252032520324,
+      "recall_2": 0.2672413793103448,
+      "recall_3": 0.4268867924528302,
+      "recall_4": 0.43419267299864317,
+      "recall_5": 0.8293460925039873
+    }
+  },
+  "best_by_val": "Logistic Regression | balanced",
+  "majority_acc": 0.5537238740064763,
+  "confusion": [
+    [
+      59,
+      39,
+      24,
+      0,
+      1
+    ],
+    [
+      39,
+      76,
+      96,
+      17,
+      4
+    ],
+    [
+      33,
+      87,
+      192,
+      87,
+      25
+    ],
+    [
+      9,
+      34,
+      120,
+      357,
+      217
+    ],
+    [
+      14,
+      18,
+      37,
+      325,
+      1487
+    ]
+  ],
+  "top_confused_pairs": [
+    [
+      [
+        4,
+        5
+      ],
+      542
+    ],
+    [
+      [
+        3,
+        4
+      ],
+      207
+    ],
+    [
+      [
+        2,
+        3
+      ],
+      183
+    ],
+    [
+      [
+        1,
+        2
+      ],
+      78
+    ]
+  ],
+  "adjacent_error_share": 0.8238172920065253,
+  "ablation": {
+    "structured": {
+      "accuracy": 0.2702384456873712,
+      "macro_f1": 0.19937838668834723,
+      "weighted_f1": 0.31086089550616725,
+      "ordinal_mae": 1.4707094495142774
+    },
+    "text": {
+      "accuracy": 0.6358551663232264,
+      "macro_f1": 0.4879475043894527,
+      "weighted_f1": 0.6446756319600858,
+      "ordinal_mae": 0.4439211068589932
+    },
+    "combined": {
+      "accuracy": 0.6390933176332058,
+      "macro_f1": 0.4920511999908019,
+      "weighted_f1": 0.6477076442529192,
+      "ordinal_mae": 0.4424492198999117
+    }
+  },
+  "three_class": {
+    "accuracy": 0.817780394465705,
+    "macro_f1": 0.6525560801896609,
+    "recall": {
+      "negative": 0.6056338028169014,
+      "neutral": 0.5448113207547169,
+      "positive": 0.8907563025210085
+    },
+    "confusion": [
+      [
+        215,
+        126,
+        14
+      ],
+      [
+        115,
+        231,
+        78
+      ],
+      [
+        71,
+        215,
+        2332
+      ]
+    ]
+  },
+  "five_collapsed_to_three": {
+    "accuracy": 0.8216073005593171,
+    "macro_f1": 0.6390332221910531
+  },
+  "top_words": {
+    "1": [
+      "terrible",
+      "poor",
+      "cheap",
+      "disappointed",
+      "even",
+      "not as",
+      "awful",
+      "tent"
+    ],
+    "2": [
+      "huge",
+      "disappointed",
+      "to love",
+      "very disappointed",
+      "unflattering",
+      "wanted",
+      "wanted to",
+      "not great"
+    ],
+    "3": [
+      "however",
+      "but",
+      "however the",
+      "to love",
+      "not for",
+      "pretty but",
+      "returning it",
+      "not"
+    ],
+    "4": [
+      "little",
+      "bit",
+      "great",
+      "nice",
+      "cute",
+      "comfy",
+      "lovely",
+      "my only"
+    ],
+    "5": [
+      "love",
+      "perfect",
+      "great",
+      "love this",
+      "comfortable",
+      "perfectly",
+      "flattering",
+      "not too"
+    ]
+  },
+  "examples": [
+    {
+      "true": 5,
+      "pred": 4,
+      "text": "Just sew the gap. Being a 34d, i was nervous about the gaping between the top two buttons given the other reviews i read. they're right - it totally gaps even when standing still. so i took it to the tailor. they sewed the seam between the top two buttons. easy fix for a blouse that otherwise works."
+    },
+    {
+      "true": 2,
+      "pred": 3,
+      "text": "Should have believed the negative reviews. Like most people here, i wanted this beautiful dress to fit. so, i decided to see for myself if maybe, just maybe the negative reviews were wrong. they weren't. if you have any sort of breasts at all, the top probably won't fit properly. i imagine a narrow "
+    },
+    {
+      "true": 2,
+      "pred": 5,
+      "text": "Ripped as i put them on. These are very flattering thick leggings that would keep you warm in the fall and winter, but when i pulled them up i got a big hole in the seam at the waistband at my first trip to the bathroom! obviously you might expect a rip if they were too tight, but these fit perfectl"
+    }
+  ]
+}
