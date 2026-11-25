@@ -1,0 +1,467 @@
+{
+  "seed": 42,
+  "python": "3.13.18",
+  "torch": "2.15.0+cu132",
+  "hardware": "x86_64 CPU, 2 cores, no GPU",
+  "n_images": 8091,
+  "n_captions": 40455,
+  "split": [
+    6000,
+    1000,
+    1091
+  ],
+  "caption_len": {
+    "mean": 10.799266666666666,
+    "median": 10.0,
+    "p95": 18.0,
+    "max": 35
+  },
+  "vocab_before": 7665,
+  "vocab_after": 2549,
+  "test_oov_rate": 0.033281508943978404,
+  "top_words": [
+    [
+      "a",
+      47003
+    ],
+    [
+      "in",
+      14049
+    ],
+    [
+      "the",
+      13600
+    ],
+    [
+      "on",
+      8053
+    ],
+    [
+      "is",
+      6963
+    ],
+    [
+      "and",
+      6557
+    ],
+    [
+      "dog",
+      5979
+    ],
+    [
+      "with",
+      5743
+    ],
+    [
+      "man",
+      5322
+    ],
+    [
+      "of",
+      4939
+    ],
+    [
+      "two",
+      4197
+    ],
+    [
+      "white",
+      3002
+    ],
+    [
+      "black",
+      2858
+    ],
+    [
+      "boy",
+      2676
+    ],
+    [
+      "are",
+      2595
+    ]
+  ],
+  "max_len_tokens": 32,
+  "extract_seconds": {
+    "inceptionv3": -1.0,
+    "vgg16": 1573.0923018455505
+  },
+  "train_seconds": {
+    "M1 InceptionV3": 2698.7127430438995,
+    "M2 VGG16": 2158.863860607147
+  },
+  "history": {
+    "M1 InceptionV3": {
+      "train": [
+        4.157230834579468,
+        3.216180917994181,
+        2.9624401955922446,
+        2.815889528274536,
+        2.7104640082041422,
+        2.6271648902893068,
+        2.5588747161865233,
+        2.5015957560221356,
+        2.45112720413208,
+        2.4057712730407714,
+        2.366889928563436,
+        2.326627838007609,
+        2.297478421783447
+      ],
+      "val": [
+        3.3788193153381347,
+        3.0525130405426024,
+        2.9431741313934325,
+        2.8898457820892336,
+        2.836131295013428,
+        2.8145688125610353,
+        2.808409949874878,
+        2.7885171062469483,
+        2.7803634670257567,
+        2.77479122505188,
+        2.777828535079956,
+        2.792345461654663,
+        2.8039396739959717
+      ]
+    },
+    "M2 VGG16": {
+      "train": [
+        4.212089613596598,
+        3.278126988474528,
+        3.0336399157206215,
+        2.8968283683776854,
+        2.7954362707773845,
+        2.7224864808400473,
+        2.658604725774129,
+        2.603726574198405,
+        2.5580374623616535,
+        2.5172922386169434,
+        2.480164821243286,
+        2.44630217628479,
+        2.4127236797332765,
+        2.3842838006337486,
+        2.356406456756592
+      ],
+      "val": [
+        3.4080681003570557,
+        3.109415548324585,
+        2.988593595123291,
+        2.9235928939819336,
+        2.8960616874694822,
+        2.8605778663635255,
+        2.8449704956054687,
+        2.8330200778961183,
+        2.8295620651245117,
+        2.8323472671508787,
+        2.828054993438721,
+        2.8254558921813966,
+        2.835781360244751,
+        2.8469442165374756,
+        2.840310767364502
+      ]
+    }
+  },
+  "hp": {
+    "emb": 256,
+    "hidden": 256,
+    "dropout": 0.5,
+    "optimizer": "Adam",
+    "lr": 0.001,
+    "batch_size": 128,
+    "max_epochs": 25,
+    "patience": 3,
+    "grad_clip": 5.0,
+    "min_word_freq": 5
+  },
+  "epochs_run": {
+    "M1 InceptionV3": 13,
+    "M2 VGG16": 15
+  },
+  "best_val_loss": {
+    "M1 InceptionV3": 2.77479122505188,
+    "M2 VGG16": 2.8254558921813966
+  },
+  "n_params": {
+    "M1 InceptionV3": 2424309,
+    "M2 VGG16": 2031093
+  },
+  "decode": {
+    "M1 InceptionV3 | greedy": {
+      "BLEU-1": 0.5539033457249071,
+      "BLEU-2": 0.3758549962716703,
+      "BLEU-3": 0.24850710401382467,
+      "BLEU-4": 0.1636729288796472,
+      "distinct_words": 379,
+      "distinct_captions": 889,
+      "avg_len": 11.09532538955087,
+      "sec": 7.6
+    },
+    "M1 InceptionV3 | beam-3": {
+      "BLEU-1": 0.5941529765059177,
+      "BLEU-2": 0.41179542937259883,
+      "BLEU-3": 0.2809279291541644,
+      "BLEU-4": 0.19215956470076279,
+      "distinct_words": 365,
+      "distinct_captions": 804,
+      "avg_len": 10.377635197066912,
+      "sec": 9.9
+    },
+    "M1 InceptionV3 | beam-5": {
+      "BLEU-1": 0.6007868972458597,
+      "BLEU-2": 0.4198848539083715,
+      "BLEU-3": 0.2878251096151282,
+      "BLEU-4": 0.19570469952064176,
+      "distinct_words": 367,
+      "distinct_captions": 781,
+      "avg_len": 10.017415215398717,
+      "sec": 12.7
+    },
+    "M2 VGG16 | greedy": {
+      "BLEU-1": 0.5445736434108527,
+      "BLEU-2": 0.3621860440047333,
+      "BLEU-3": 0.23764619828097566,
+      "BLEU-4": 0.15648383795376378,
+      "distinct_words": 382,
+      "distinct_captions": 850,
+      "avg_len": 10.878093492208983,
+      "sec": 7.5
+    },
+    "M2 VGG16 | beam-3": {
+      "BLEU-1": 0.5683976919662672,
+      "BLEU-2": 0.3789194060639444,
+      "BLEU-3": 0.25147073671354503,
+      "BLEU-4": 0.16625875646682944,
+      "distinct_words": 346,
+      "distinct_captions": 772,
+      "avg_len": 10.32538955087076,
+      "sec": 10.3
+    },
+    "M2 VGG16 | beam-5": {
+      "BLEU-1": 0.5712980725312871,
+      "BLEU-2": 0.3824949514602115,
+      "BLEU-3": 0.25581939983336605,
+      "BLEU-4": 0.17100790039571231,
+      "distinct_words": 345,
+      "distinct_captions": 738,
+      "avg_len": 10.033913840513291,
+      "sec": 12.3
+    }
+  },
+  "ref_distinct_words_test": 3410,
+  "train_vocab_in_use": 2549,
+  "best_config": "M1 InceptionV3 | beam-5",
+  "examples": [
+    {
+      "image": "2637904605_fc355816fc.jpg",
+      "beam": "a black and white dog is running through a field",
+      "greedy": "a black and white dog is running through a field",
+      "ref0": "a black and white dog bounds through a field",
+      "sent_bleu": 1.0
+    },
+    {
+      "image": "2240539658_dea8db6e55.jpg",
+      "beam": "two dogs play in the snow",
+      "greedy": "two dogs are running on the beach",
+      "ref0": "a brown and black dog are fighting on snow",
+      "sent_bleu": 1.0
+    },
+    {
+      "image": "670609997_5c7fdb3f0b.jpg",
+      "beam": "a black and white dog jumping in the air to catch a frisbee",
+      "greedy": "a black and white dog is jumping in the air to catch a frisbee",
+      "ref0": "a black and white dog jumping in the air to catch a frisbee",
+      "sent_bleu": 1.0
+    },
+    {
+      "image": "3217266166_4e0091860b.jpg",
+      "beam": "a person is standing in front of a <unk> <unk>",
+      "greedy": "a man is standing in front of a large <unk>",
+      "ref0": "children play with large hoops",
+      "sent_bleu": 0.0
+    },
+    {
+      "image": "2301867590_98c0ecb0cb.jpg",
+      "beam": "a person snowboarding down a snowy hill",
+      "greedy": "a man in a red jacket is snowboarding down a snowy hill",
+      "ref0": "the children make snow angels next to each other",
+      "sent_bleu": 0.0
+    },
+    {
+      "image": "2887744223_029f2fd5fe.jpg",
+      "beam": "two men playing soccer",
+      "greedy": "a man in a white uniform is playing soccer",
+      "ref0": "a man is parallel in the air trying to kick the soccer ball past the goalie",
+      "sent_bleu": 0.013961492464016846
+    }
+  ],
+  "most_common_captions": {
+    "M1 InceptionV3 | greedy": [
+      [
+        "a dog runs through the grass",
+        17
+      ],
+      [
+        "a brown dog is running through the grass",
+        13
+      ],
+      [
+        "a dog is running through the grass",
+        9
+      ],
+      [
+        "a dog runs through the snow",
+        8
+      ],
+      [
+        "a dog is running through the snow",
+        6
+      ]
+    ],
+    "M1 InceptionV3 | beam-3": [
+      [
+        "a brown dog is running through the grass",
+        21
+      ],
+      [
+        "a brown and white dog is running through the grass",
+        17
+      ],
+      [
+        "a black and white dog is running through the grass",
+        12
+      ],
+      [
+        "a group of people are standing in front of a <unk>",
+        10
+      ],
+      [
+        "two dogs run through the grass",
+        9
+      ]
+    ],
+    "M1 InceptionV3 | beam-5": [
+      [
+        "a brown dog is running through the grass",
+        18
+      ],
+      [
+        "a brown and white dog is running through the grass",
+        16
+      ],
+      [
+        "a man and a woman pose for a picture",
+        13
+      ],
+      [
+        "a group of people are standing in front of a <unk>",
+        13
+      ],
+      [
+        "a black and white dog is running through the grass",
+        12
+      ]
+    ],
+    "M2 VGG16 | greedy": [
+      [
+        "a brown dog is running through a grassy field",
+        16
+      ],
+      [
+        "a brown dog is running through the grass",
+        12
+      ],
+      [
+        "a brown and white dog is running through a grassy field",
+        10
+      ],
+      [
+        "a brown dog is running along the beach",
+        8
+      ],
+      [
+        "a black dog is running through the grass",
+        6
+      ]
+    ],
+    "M2 VGG16 | beam-3": [
+      [
+        "a black and white dog is running through the grass",
+        18
+      ],
+      [
+        "a brown dog is running through the grass",
+        14
+      ],
+      [
+        "a group of people sit on a bench",
+        13
+      ],
+      [
+        "a surfer rides a wave",
+        11
+      ],
+      [
+        "a brown and white dog is running through a grassy field",
+        11
+      ]
+    ],
+    "M2 VGG16 | beam-5": [
+      [
+        "a black and white dog is running through the grass",
+        22
+      ],
+      [
+        "a brown dog is running through the grass",
+        13
+      ],
+      [
+        "a surfer rides a wave",
+        12
+      ],
+      [
+        "a group of people sit on a bench",
+        12
+      ],
+      [
+        "a brown and white dog is running through the grass",
+        11
+      ]
+    ]
+  },
+  "error_categories": {
+    "colour": {
+      "captions_using": 497,
+      "not_supported_by_any_reference": 284,
+      "rate": 0.5714285714285714
+    },
+    "count": {
+      "captions_using": 191,
+      "not_supported_by_any_reference": 115,
+      "rate": 0.6020942408376964
+    },
+    "gender": {
+      "captions_using": 599,
+      "not_supported_by_any_reference": 292,
+      "rate": 0.48747913188647746
+    }
+  },
+  "gender_words_generated": {
+    "man": 388,
+    "men": 5,
+    "girl": 124,
+    "woman": 115,
+    "boy": 65,
+    "women": 1,
+    "boys": 1,
+    "girls": 1
+  },
+  "gender_words_refs": {
+    "woman": 470,
+    "man": 1014,
+    "girl": 411,
+    "girls": 141,
+    "boy": 490,
+    "boys": 97,
+    "men": 137,
+    "women": 109
+  }
+}
