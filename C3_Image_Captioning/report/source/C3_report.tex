@@ -1,0 +1,170 @@
+\documentclass[10pt]{article}
+\usepackage{ai101report}
+\input{student}
+\taskid{C3}
+\tasktitle{Image Captioning with a CNN Encoder and an LSTM Decoder}
+\graphicspath{{./}{../../figures/}}
+\begin{document}
+\makereportheader
+
+\section{Introduction}
+Automatic image captioning supports alt-text for visually impaired users, photo search and content moderation. It is a
+sequence-to-sequence problem in which a vision model encodes the image and a language model generates the caption word by
+word. I built a ``merge'' captioner (frozen ImageNet CNN features plus an LSTM over the caption prefix), trained it with two
+backbones (InceptionV3 and VGG16) on Flickr8k, and compared greedy decoding with beam search ($k=3,5$). \textbf{Main
+finding:} InceptionV3 with beam-5 decoding reaches corpus BLEU-1/4 = 0.601/0.196 on the 1,091 test images. Beam search adds
++0.032 BLEU-4 over greedy decoding but makes captions shorter and more repetitive, and the model uses only 367 distinct
+words, against 3,410 in the references.
+
+\section{Problem Statement}
+Input $\mathbf{x}$: an RGB image. Output: a word sequence $y=(w_1,\dots,w_T)$, $T\le30$, from a vocabulary $\mathcal{V}$.
+The decoder learns $p(w_t\mid w_{<t},\mathbf{x})$ and is trained by teacher forcing with cross-entropy. This is supervised
+sequence-to-sequence learning (image$\rightarrow$text). Success is measured by corpus BLEU-1\ldots4 against all five
+reference captions per image. Constraints: only 6,000 training images, many valid captions per image, and training on a 2-core CPU
+without a GPU.
+
+\section{Dataset Used}
+Flickr8k (Hodosh, Young and Hockenmaier 2013) \cite{flickr}: 8,091 Flickr photos of people and animals in everyday
+scenes, each with five captions written by crowd workers (40,455 captions). Kaggle (\texttt{adityajn105/flickr8k}) was
+unreachable from my compute environment, so the identical images and \texttt{Flickr8k.token.txt} captions were downloaded
+from the public GitHub release mirror \texttt{jbrownlee/Datasets}. One caption line refers to an image file that does not exist,
+so it was dropped. \textbf{Preprocessing:} lower-casing, removal of punctuation and digits, \texttt{<start>}/\texttt{<end>}
+tokens, and a vocabulary of training words with frequency $\geq5$ (others become \texttt{<unk>}). Captions are capped at 30 words.
+
+\section{Dataset Statistics}
+\begin{table}[h]
+\centering\caption{Dataset statistics.}\label{tab:stats}
+\begin{tabularx}{\columnwidth}{@{}X>{\raggedleft\arraybackslash}p{0.45\columnwidth}@{}}
+\toprule
+Property & Value\\
+\midrule
+Images / captions & 8,091 / 40,455\\
+Captions per image & 5\\
+Caption length (train): mean / median / p95 / max & 10.8 / 10 / 18 / 35 words\\
+Vocabulary before / after freq.\ $\geq5$ & 7,665 / 2,549 (incl.\ 4 special)\\
+Test-token OOV rate & 3.3\%\\
+Most frequent content words & dog, man, two, white, black\\
+Train / validation / test images & 6,000 / 1,000 / 1,091\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{C3_caption_stats.png}
+\caption{Training caption lengths (left) and the 15 most frequent words (right). Dogs and men dominate the corpus.}
+\label{fig:stats}
+\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised seq2seq (image$\rightarrow$text). \textbf{Encoder:} a frozen ImageNet CNN, global-average-pooled. InceptionV3
+(2,048-d, 299$\times$299 input) in Model~1 and VGG16 (512-d, 224$\times$224) in Model~2, the backbone variation. Features were
+extracted once and cached. ResNet-50 was the first choice, but the only reachable weight file uses the old Keras-1 layout.
+\textbf{Decoder (merge architecture} \cite{tanti}\textbf{):} image vector $\rightarrow$ Dropout $\rightarrow$ Dense(256, ReLU);
+caption prefix $\rightarrow$ Embedding(256) $\rightarrow$ LSTM(256). The two are \emph{added} at every time step and passed through
+Dense(256, ReLU) $\rightarrow$ softmax over 2,549 words. Decoding: greedy, and beam search ($k=3,5$) with length normalisation
+($\text{score}=\log p/|y|^{0.7}$).
+
+\subsection{Data Split Approach}
+Images were shuffled with seed 42 and split \emph{by image} into 6,000/1,000/1,091, so all five captions of an image stay in
+one split (no caption of a test image is seen in training). The vocabulary was built from training captions only, early
+stopping used the validation loss, and BLEU was computed once on the test images against all five references.
+
+\subsection{Parameter Settings}
+\begin{table}[h]
+\centering\caption{Model and training settings (both models).}\label{tab:hp}
+\small
+\begin{tabularx}{\columnwidth}{@{}lX@{}}
+\toprule
+Setting & Value\\
+\midrule
+Encoder & InceptionV3 (M1) / VGG16 (M2), frozen\\
+Embedding / LSTM / dense size & 256 / 256 / 256\\
+Dropout & 0.5 (image and embedding)\\
+Optimiser, learning rate & Adam, $10^{-3}$, grad.\ clip 5\\
+Batch size, max epochs & 128 captions, 25\\
+Early stopping & val.\ loss, patience 3\\
+Epochs run (best val.\ loss) & M1: 13 (2.775); M2: 15 (2.825)\\
+Trainable parameters & M1: 2.42\,M; M2: 2.03\,M\\
+Beam width / length penalty & $k\in\{3,5\}$, $\alpha=0.7$\\
+Hardware, training time & 2-core CPU, no GPU; M1 45.0\,min, M2 36.0\,min\\
+Feature extraction & VGG16 26.2\,min (InceptionV3 timing lost in an environment restart)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+\begin{table}[h]
+\centering\caption{Corpus BLEU on the 1,091 test images (5 references each) and number of distinct words generated. Best in bold.}\label{tab:res}
+\small\setlength{\tabcolsep}{3pt}
+\input{tables/results}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.56\textwidth]{C3_examples.png}
+\caption{Good (top) and poor (bottom) test captions, InceptionV3 + beam-5, chosen by sentence BLEU. Top: ``a black and white dog is running
+through a field''; ``two dogs play in the snow''; ``a black and white dog jumping in the air to catch a frisbee''. Bottom:
+``a person is standing in front of a \texttt{<unk>} \texttt{<unk>}'' (ref.\ ``children play with large hoops''); ``a person snowboarding down a snowy
+hill'' (ref.\ ``the children make snow angels\ldots''); ``two men playing soccer'' (ref.\ ``a man is parallel in the air trying to kick the soccer ball past the goalie'').}
+\label{fig:ex}
+\end{figure*}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.72\columnwidth]{C3_loss.png}
+\caption{Training and validation cross-entropy. Validation loss bottoms out after 10 (M1) and 12 (M2) epochs, and early stopping restores the best epoch.}
+\label{fig:loss}
+\end{figure}
+
+\subsection{Analysis}
+\textbf{Encoder comparison.} InceptionV3 beats VGG16 under every decoding method (BLEU-4 0.196 vs 0.171 with beam-5), and its
+validation loss is lower (2.775 vs 2.825). Its 2,048-d pooled features carry more semantic information than VGG16's 512-d
+pooled conv5 maps, at a similar decoder size.
+
+\textbf{Does beam search help, and does it make captions generic?} Yes on both counts. For InceptionV3, BLEU-4 rises
+from 0.164 (greedy) to 0.192 (beam-3) and 0.196 (beam-5), and BLEU-1 from 0.554 to 0.601. At the same time the average
+caption shrinks from 11.1 to 10.0 words, distinct captions drop from 889 to 781 (out of 1,091), and distinct words drop from 379 to
+367. Beam search picks the highest-probability sequence, which is short, common phrasing. BLEU rewards this, because
+safe n-grams such as ``a dog is running through the'' appear in many references.
+
+\textbf{Why safe, repetitive captions?} The training data is dominated by a few scenes (``dog'' is the 7th most frequent token
+and ``man'' the 9th), and maximum-likelihood training plus mode-seeking decoding converge to the corpus average. The most
+frequent beam-5 caption, ``a brown dog is running through the grass'', is produced for 18 different test images. The
+model uses only 367 distinct words, against 3,410 distinct words in the test references and a 2,549-word vocabulary, so
+roughly 85\% of its vocabulary is never produced. Rare objects in Fig.~\ref{fig:ex} (sparkler hoops, snow angels) become
+\texttt{<unk>} or are replaced by a frequent action (``snowboarding''). Pooled features also lose spatial layout.
+
+\textbf{Common error types.} An automatic check flags a generated colour, counting or gender word as unsupported when
+\emph{none} of the five references contains it. Colour words are unsupported in 57\% of the 497 captions that use them,
+counting words (``two'', ``group'') in 60\% of 191, and gender words in 49\% of 599. The check is strict (references often
+omit colours), but counting errors are visible in Fig.~\ref{fig:ex} (``two men playing soccer'' for a scene with
+several players). Gender errors show a clear bias: the model writes ``man'' in 388 of 1,091 captions, while the 5,455 test
+references use ``man'' 1,014 times, so it over-uses ``man'' about twice as often as the annotators do. ``Girls'', ``boys'' and
+``women'' almost never appear (1 each), against 141, 97 and 109 in the references. The model defaults to a single adult male
+whenever it is unsure.
+
+\textbf{Limitations.} CPU training limited the decoder to one 256-unit LSTM, and BLEU rewards n-gram overlap, not
+correctness. The zero-shot BLIP comparison was not run because Hugging Face was not reachable from the compute environment.
+
+\section{Conclusion}
+A merge captioner on frozen InceptionV3 features reaches BLEU-4 0.196 with beam-5. Beam search helps BLEU but reduces
+diversity, and the main weaknesses are generic phrasing, counting and a male-default gender bias. Next I would add spatial
+attention over the 8$\times$8 InceptionV3 grid (Show, Attend and Tell) and diversity-promoting decoding.
+
+\unnumberedsection{AI Use Disclosure}
+\input{ai_disclosure}
+
+\begingroup\small
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}
+\bibitem{flickr} M.~Hodosh, P.~Young, and J.~Hockenmaier, ``Framing image description as a ranking task: Data, models and evaluation metrics,'' \emph{JAIR}, vol.~47, pp.~853--899, 2013.
+\bibitem{tanti} M.~Tanti, A.~Gatt, and K.~P. Camilleri, ``Where to put the image in an image caption generator,'' \emph{Natural Language Engineering}, vol.~24, no.~3, pp.~467--489, 2018.
+\bibitem{incep} C.~Szegedy \emph{et al.}, ``Rethinking the Inception architecture for computer vision,'' in \emph{CVPR}, 2016.
+\bibitem{vgg} K.~Simonyan and A.~Zisserman, ``Very deep convolutional networks for large-scale image recognition,'' in \emph{ICLR}, 2015.
+\bibitem{bleu} K.~Papineni \emph{et al.}, ``BLEU: a method for automatic evaluation of machine translation,'' in \emph{ACL}, 2002.
+\bibitem{show} K.~Xu \emph{et al.}, ``Show, attend and tell: Neural image caption generation with visual attention,'' in \emph{ICML}, 2015.
+\end{thebibliography}
+\endgroup
+\end{document}
