@@ -1,0 +1,229 @@
+{
+  "seed": 42,
+  "python": "3.13.18",
+  "torch": "2.15.0+cu132",
+  "hardware": "x86_64 CPU, 2 cores, no GPU",
+  "cleaning": {
+    "raw": 753913,
+    "remove empty": 753913,
+    "remove duplicate pairs": 724408,
+    "length ratio <= 3": 719690,
+    "both sides <= 30 tokens": 432566,
+    "target contains Urdu script": 431215
+  },
+  "n_train_used": 50000,
+  "n_val_used": 1000,
+  "n_test": 2000,
+  "stats": {
+    "train_en": {
+      "mean": 16.89374,
+      "median": 16.0,
+      "p95": 31.0
+    },
+    "train_ur": {
+      "mean": 17.697,
+      "median": 17.0,
+      "p95": 31.0
+    },
+    "test_en": {
+      "mean": 21.8115,
+      "median": 15.0,
+      "p95": 61.0
+    },
+    "test_ur": {
+      "mean": 24.1065,
+      "median": 16.0,
+      "p95": 72.0
+    }
+  },
+  "vocab_word": {
+    "en": 13099,
+    "ur": 13490
+  },
+  "oov_test_word": {
+    "en": 0.02198381587694565,
+    "ur": 0.02737850787132101
+  },
+  "bpe_vocab": 8000,
+  "bpe_len_train_mean": {
+    "en": 17.52622,
+    "ur": 17.74652
+  },
+  "bpe_unk_rate_test": {
+    "en": 0.0,
+    "ur": 7.725139535332858e-05
+  },
+  "n_params": 14201664,
+  "train_seconds": 3809.326166152954,
+  "history": {
+    "train": [
+      4.380637721608544,
+      3.0417481776592306,
+      2.5401522185446836,
+      2.2507902326422466,
+      2.0576541696781137
+    ],
+    "val": [
+      4.534289005609352,
+      4.270097519593896,
+      4.213819256367302,
+      4.2327446138616756,
+      4.245639895194987
+    ]
+  },
+  "hp": {
+    "embedding": 256,
+    "hidden": 256,
+    "encoder": "1-layer BiGRU",
+    "decoder": "1-layer GRU + Bahdanau attention",
+    "dropout": 0.3,
+    "optimizer": "Adam",
+    "lr": 0.001,
+    "batch_size": 64,
+    "max_epochs": 8,
+    "patience": 2,
+    "grad_clip": 1.0,
+    "teacher_forcing": 1.0
+  },
+  "epochs_run": 5,
+  "decode_sec_Model 1 greedy": null,
+  "decode_sec_Model 1 beam-4": null,
+  "marian_params": 76419584,
+  "decode_sec_marian": 1436.6110570430756,
+  "results": {
+    "Model 1 greedy": {
+      "BLEU": 4.551777937769306,
+      "chrF": 20.71529259232735,
+      "avg_len_words": 16.501,
+      "unk_rate": 0.0
+    },
+    "Model 1 beam-4": {
+      "BLEU": 5.118504530328017,
+      "chrF": 20.90043938305031,
+      "avg_len_words": 14.95,
+      "unk_rate": 0.0
+    },
+    "Model 2 MarianMT beam-4": {
+      "BLEU": 25.72695490494281,
+      "chrF": 46.417339468959845,
+      "avg_len_words": 23.142,
+      "unk_rate": 0.0
+    }
+  },
+  "ref_avg_len_words": 21.6145,
+  "bleu_by_len": {
+    "Model 1 greedy": {
+      "1-5": 4.43872384327788,
+      "6-10": 5.46167293702796,
+      "11-20": 6.938592830888769,
+      "21-+": 3.386868569955251
+    },
+    "Model 1 beam-4": {
+      "1-5": 4.643149415040989,
+      "6-10": 6.569806124311197,
+      "11-20": 8.02969258624035,
+      "21-+": 3.870774646676741
+    },
+    "Model 2 MarianMT beam-4": {
+      "1-5": 27.933241958536062,
+      "6-10": 25.002631600260077,
+      "11-20": 24.75205453613408,
+      "21-+": 26.046037177805747
+    }
+  },
+  "len_bucket_counts": {
+    "1-5": 446,
+    "6-10": 457,
+    "11-20": 469,
+    "21-+": 628
+  },
+  "examples": [
+    {
+      "en": "My 50 hours of community service meant cleaning a city I didn't care about.",
+      "ref": "کے بارے میں میں پرواہ نہیں ایک شہر کی صفائی کا مطلب کمیونٹی کی خدمت میری 50 گھنٹے",
+      "m1": "میرا سارا اقتدار ختم ہونے والا ہے.",
+      "m2": "کمیونٹی سروس کے 50 گھنٹے کا مطلب تھا کہ میں نے اس شہر کی صفائی نہیں کی تھی."
+    },
+    {
+      "en": "Yet I do not consider my soul was innocent, surely the soul incites to evil except to whom my Lord has mercy; indeed, my Lord is Forgiving, the MostMerciful'",
+      "ref": "اور میں اپنے نفس کی برات (کا دعوٰی) نہیں کرتا، بیشک نفس تو برائی کا بہت ہی حکم دینے والا ہے سوائے اس کے جس پر میرا رب رحم فرما دے۔ بیشک میرا رب بڑا بخشنے والا نہایت مہربان ہے،",
+      "m1": "اور میں نے اپنے پروردگار کی طرف سے کہا کرتا ہے کہ میں نے اپنے پروردگار کی رحمت میں آیا ہے اور میرا پروردگار تو بڑا بخشنے والا مہربان ہے",
+      "m2": "میں اپنے نفس کو (بھی) بری قرار نہیں دیتا بے شک نفس تو برائی کا بڑا حکم دینے والا (اور اس پر اکسانے والا) ہے مگر یہ کہ میرا پروردگار (کسی کے حال پر) رحم کرے یقینا میرا پروردگار بڑا بخشنے والا، بڑا رحم کرنے والا۔"
+    },
+    {
+      "en": "Tremaine Alexander don't do anxious. I cause anxious.",
+      "ref": "میں گھبرا حاصل نہیں ہے، میں گھبرا نہیں ملے گا.",
+      "m1": "میں ایک لڑکی ہے.",
+      "m2": "مجھے فکر نہ کرو، مجھے ڈر لگتا ہے."
+    },
+    {
+      "en": "- Yes. Sir. I say that out of respect... to you.",
+      "ref": "ہاں، سر، میں یہ احتراماً کہہ رہا ہوں",
+      "m1": "- جی ہاں، میں آپ سے باہر.",
+      "m2": "- جی ہاں، سر، میں یہ احترام سے کہہ رہا ہوں..."
+    },
+    {
+      "en": "Yeah.",
+      "ref": "بن لادن کے بارے میں کچھ خاص",
+      "m1": "آہ.",
+      "m2": "جی ہاں."
+    },
+    {
+      "en": "what right do you have to abuse women?",
+      "ref": "عورتوں کے ساتھ بدتمیزی کرنے کا تمہیں کیا حق ہے۔۔؟",
+      "m1": "کہ کس چیز کی طرف کس چیز کی طرف آتا ہے؟",
+      "m2": "آپ عورتوں پر ظلم کرنے کے لئے کیا حق ہے؟"
+    },
+    {
+      "en": "And for you therein are [other] benefits and that you may realize upon them a need which is in your breasts; and upon them and upon ships you are carried.",
+      "ref": "اور تمہارے لئے ان میں اور بھی فائدے ہیں اور تاکہ تم ان پر سوار ہو کر اپنے دلوں کی حاجت تک پہنچ سکو اور تم ان پر اور کشتیوں پر سوار کئے جاتے ہو۔",
+      "m1": "اور ان میں تمہارے لیے صبر کیا ہے تاکہ تم ان پر صبر کرو اور ان پر پکی ہوئی ستھری ہو",
+      "m2": "اور تمہارے لئے ان میں اور بھی فوائد ہیں اور تاکہ تم ان پر سوار ہو کر (مزید) اُس ضرورت (کی جگہ) تک پہنچ سکو جو تمہارے سینوں میں (متعین) ہے اور (یہ کہ) تم اُن پر اور کشتیوں پر سوار کئے جاتے ہو،"
+    },
+    {
+      "en": "They will also...",
+      "ref": "ان کی پاس کوئی وجہ نہیں ہے مجھے واپس بھیجنے کی۔",
+      "m1": "اور وہ (ایک دوسرے کو) جمع کریں گے،",
+      "m2": "وہ بھی کریں گے..."
+    },
+    {
+      "en": "When I left the CIA, I was awarded an intelligence medal.",
+      "ref": "دیکھو، آدمی بغیر ملک کے!",
+      "m1": "جب میں نے ایک لڑکی کو مار دی تھی کہ میں ایک چر تھا.",
+      "m2": "- نہیں، میں نے اس سے پہلے کبھی نہیں کہا تھا؟"
+    },
+    {
+      "en": "Nah, that can't be done. That'd take time, planning.",
+      "ref": "میں یہ کر سکتا.",
+      "m1": "جی ہاں، آپ کو ضرورت نہیں ہے.",
+      "m2": "ہاں، یہ نہیں کیا جا سکتا ہے. یہ وقت لے لیا جائے گا، منصوبہ بندی."
+    }
+  ],
+  "errors": {
+    "Model 1 greedy": {
+      "repetition_rate": 0.3185,
+      "latin_tokens_rate": 0.027,
+      "too_short_rate": 0.118,
+      "too_long_rate": 0.0505
+    },
+    "Model 1 beam-4": {
+      "repetition_rate": 0.257,
+      "latin_tokens_rate": 0.0335,
+      "too_short_rate": 0.155,
+      "too_long_rate": 0.0285
+    },
+    "Model 2 MarianMT beam-4": {
+      "repetition_rate": 0.249,
+      "latin_tokens_rate": 0.008,
+      "too_short_rate": 0.013,
+      "too_long_rate": 0.0375
+    },
+    "Reference (for comparison)": {
+      "repetition_rate": 0.221,
+      "latin_tokens_rate": 0.103,
+      "too_short_rate": 0.0,
+      "too_long_rate": 0.0
+    }
+  },
+  "ref_latin_rate": 0.103
+}
