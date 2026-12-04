@@ -118,8 +118,20 @@ def b2():
     write(t, "results.tex", "\\begin{tabular}{@{}lcccc@{}}\n\\toprule\nModel & MAE & RMSE & $R^2$ & Val MAE\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
+def c1():
+    t = "C1_English_Urdu_Translation"
+    r = json.load(open(os.path.join(ROOT, t, "results.json")))
+    ms = list(r["results"]); short = {"Model 1 greedy": "M1 greedy", "Model 1 beam-4": "M1 beam-4", "Model 2 MarianMT beam-4": "MarianMT"}
+    f1 = lambda x: f"{x:.1f}"
+    b = bold_best([r["results"][m]["BLEU"] for m in ms], f1); c = bold_best([r["results"][m]["chrF"] for m in ms], f1)
+    bk = list(r["len_bucket_counts"])
+    rows = [f"{short[m]} & {b[i]} & {c[i]} & {r['results'][m]['avg_len_words']:.1f} & " + " & ".join(f1(r["bleu_by_len"][m][k]) for k in bk) + "\\\\" for i, m in enumerate(ms)]
+    head = "Model & BLEU & chrF & Len & " + " & ".join(f"{k.replace('-+', '+').replace('-', '--')}" for k in bk) + "\\\\"
+    write(t, "results.tex", "\\begin{tabular}{@{}lccccccc@{}}\n\\toprule\n" + head + "\n\\midrule\n" + "\n".join(rows) + f"\n\\midrule\nReference & -- & -- & {r['ref_avg_len_words']:.1f} & \\multicolumn{{4}}{{c}}{{}}\\\\\n\\bottomrule\n\\end{{tabular}}\n")
+
+
 if __name__ == "__main__":
-    for fn in [a2, a3, b1, b2, b3, c3]:
+    for fn in [a2, a3, b1, b2, b3, c1, c3]:
         try:
             fn(); print("ok", fn.__name__)
         except FileNotFoundError as e:

@@ -1,0 +1,160 @@
+\documentclass[10pt]{article}
+\usepackage{ai101report}
+\input{student}
+\taskid{C1}
+\tasktitle{English-to-Urdu Neural Machine Translation}
+\graphicspath{{./}{../../figures/}}
+\begin{document}
+\makereportheader
+
+\section{Introduction}
+Urdu is spoken by well over 200 million people but has far less parallel text than European languages. It is written right to
+left, places the verb last (SOV, against English SVO) and inflects nouns and verbs heavily, so word-for-word translation fails. I cleaned
+the noisy OPUS-100 en--ur corpus, trained a BiGRU encoder--decoder with Bahdanau attention on SentencePiece subwords, and
+compared it with the pretrained MarianMT model \texttt{Helsinki-NLP/opus-mt-en-ur} on the official 2,000-pair test set.
+\textbf{Main finding:} my model reaches sacreBLEU 5.1 / chrF 20.9 with beam search, against 25.7 / 46.4 for MarianMT.
+The gap comes from far less training data, 5$\times$ fewer parameters and likely
+overlap between MarianMT's training data and the test set.
+
+\section{Problem Statement}
+Input: an English sentence $x=(x_1,\dots,x_n)$. Output: its Urdu translation $y=(y_1,\dots,y_m)$. The model learns
+$p(y_t\mid y_{<t},x)$ with teacher forcing and cross-entropy. This is supervised sequence-to-sequence learning (text$\rightarrow$text).
+Success is measured by corpus sacreBLEU (word n-gram precision) and chrF (character n-gram F-score, more forgiving of Urdu morphology) on the
+2,000 test pairs. Constraints: noisy, partly misaligned web and subtitle data, and training on a 2-core CPU without a GPU.
+
+\section{Dataset Used}
+OPUS-100 \cite{opus100}, configuration en--ur, from Hugging Face (Helsinki-NLP/opus-100): 753,913 training and
+2,000 validation and test pairs sampled from the OPUS collection (subtitles, GNOME/KDE localisation, Quran and Bible
+translations, web text). \textbf{Cleaning} (training split, in this order): empty pairs (0 removed); duplicate pairs
+($-$29,505); length ratio $>3$ ($-$4,718); either side $>30$ tokens ($-$287,124); target without Urdu script
+($-$1,351). 431,215 pairs remain, of which a seeded random 50,000 were used for training to fit the CPU budget. Validation
+used 1,000 cleaned pairs. The official test set was kept intact (all 2,000 pairs) so the scores are comparable.
+
+\section{Dataset Statistics}
+\begin{table}[h]
+\centering\caption{Dataset statistics (word tokens).}\label{tab:stats}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedleft\arraybackslash}p{0.42\columnwidth}@{}}
+\toprule
+Property & Value\\
+\midrule
+Train pairs: raw / cleaned / used & 753,913 / 431,215 / 50,000\\
+Validation / test pairs & 1,000 / 2,000\\
+Train length en, ur (mean/median) & 16.9 / 16, \ 17.7 / 17\\
+Test length en, ur (mean/med./p95) & 21.8 / 15 / 61, \ 24.1 / 16 / 72\\
+Word vocabulary (train) en / ur & 13,099 / 13,490\\
+Test word OOV rate en / ur & 2.2\% / 2.7\%\\
+BPE vocab / test \texttt{<unk>} rate & 8,000 per language / $<$0.01\%\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{C1_examples.png}
+\caption{Ten test examples (every 200th test pair): English source, reference (Ref), Model 1 with beam-4 (M1) and MarianMT (M2). Long sentences are cut with ``\ldots''.}
+\label{fig:ex}
+\end{figure*}
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised seq2seq. \textbf{Tokenisation:} SentencePiece BPE with 8,000 pieces per language, trained on the training subset only.
+I chose subwords over a capped word vocabulary because Urdu inflects heavily and the corpus is noisy: subwords leave almost no
+\texttt{<unk>} tokens (Table~\ref{tab:stats}) and share pieces between inflected forms. \textbf{Model 1:} embedding 256
+$\rightarrow$ 1-layer bidirectional GRU (256 per direction) $\rightarrow$ GRU decoder (256) with Bahdanau additive attention.
+Teacher forcing; early stopping on validation loss. \textbf{Decoding:} greedy, and beam search with $k=4$ and length normalisation ($\log p/|y|^{0.6}$).
+\textbf{Model 2:} pretrained MarianMT \cite{marian} (Transformer, 76.4\,M parameters), evaluated without fine-tuning,
+beam 4.
+
+\subsection{Data Split Approach}
+The official OPUS-100 splits were used, with no overlap between training and test at the sentence level \cite{opus100}. Cleaning,
+the 50k subsample (seed 42), the SentencePiece models and the vocabularies use training data only. Early stopping used the
+validation split, and the test set was decoded once.
+
+\subsection{Parameter Settings}
+\begin{table}[h]
+\centering\caption{Model 1 settings.}\label{tab:hp}
+\small
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.38\columnwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Setting & Value\\
+\midrule
+Embedding / hidden & 256 / 256 (encoder bidirectional)\\
+Dropout, gradient clip & 0.3, 1.0\\
+Optimiser, learning rate, batch & Adam, $10^{-3}$, 64 (length-bucketed)\\
+Max epochs, early stopping & 8, patience 2 on val.\ loss\\
+Epochs run (best epoch, val.\ CE) & 5 (3, 4.214)\\
+Parameters & 14.2\,M\\
+Hardware, training time & 2-core CPU, no GPU; 63.5 min\\
+Decoding time (2,000 sent.) & greedy 43 s, beam-4 74 s; MarianMT 24 min\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+\begin{table}[h]
+\centering\caption{Test results (2,000 pairs): BLEU, chrF, mean length (words) and BLEU by source length in English words (446 / 457 / 469 / 628 sentences per bucket).}\label{tab:res}
+\small\setlength{\tabcolsep}{2.6pt}
+\input{tables/results}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.62\columnwidth]{C1_loss.png}
+\caption{Model 1 training and validation loss; early stopping kept epoch 3.}
+\label{fig:loss}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{C1_attention.png}
+\caption{Bahdanau attention of Model 1 (greedy) for two test sentences; rows are generated Urdu subwords, columns English subwords.}
+\label{fig:att}
+\end{figure}
+
+
+\subsection{Analysis}
+\textbf{Gap to the pretrained model, and contamination.} MarianMT is 20.6 BLEU and 25.5 chrF points ahead. Three causes
+add up. (1) \emph{Data:} Model 1 saw 50k sentence pairs for 5 epochs; MarianMT was trained on the full Tatoeba-Challenge
+collection, which is built from OPUS. (2) \emph{Capacity:} a 76\,M-parameter Transformer with 32k subword vocabularies versus a
+14\,M-parameter single-layer GRU. (3) \emph{Overlap:} OPUS-100 is sampled from the same OPUS corpora, so MarianMT has
+probably seen many test sentences or near-copies. Its model card reports BLEU 12.1 on its own Tatoeba test set
+\cite{marian}, yet it scores 25.7 here, and its output for Quran verses (examples 2 and 7 in Fig.~\ref{fig:ex}) reproduces the
+reference wording almost word for word. So the 25.7 is an optimistic estimate of its quality on genuinely unseen text.
+
+\textbf{Which errors dominate?} \emph{Hallucination and loss of content}, not unknown words. With subwords, Model 1 produces
+no \texttt{<unk>}, and only 3.4\% of its beam outputs contain Latin-script words, against 10.3\% of the references, which keep names and
+English terms. Instead it produces fluent but unrelated Urdu: ``When I left the CIA, I was awarded an intelligence medal''
+becomes ``when I killed a girl\ldots'' (example 9). Outputs are also too short: 15.5\% are under half the reference length
+(MarianMT 1.3\%), and the beam outputs average 14.9 words against 21.6 in the references. Repetition matters only with greedy
+decoding: 31.9\% of its outputs repeat a word 3+ times, against 22.1\% of the references, where Urdu function words such as
+\emph{ke}/\emph{ki} repeat naturally. Beam-4 (25.7\%) and MarianMT (24.9\%) are close to the reference rate. Word order is mostly correct (verbs come last), and the attention maps
+(Fig.~\ref{fig:att}) show a roughly monotone alignment that jumps for reordered phrases (``what'' attends to several
+Urdu tokens). Some test pairs are themselves misaligned in OPUS-100 (examples 5, 8 and 9), which caps BLEU for every model.
+
+\textbf{Sentence length and beam search.} Model 1 peaks at 11--20 words (beam BLEU 8.0) and collapses above 20 words
+(3.9). Training sentences were capped at 30 tokens, but 31\% of test sources are longer than 20 words and the p95 is 61. MarianMT is flat
+(24.8--27.9) across all buckets. On 1--5-word inputs Model 1 also does poorly (4.6), because short subtitle lines such as
+``Yeah.'' have many valid translations. Beam search helps modestly: +0.57 BLEU, +0.19 chrF, gains in every bucket, and fewer
+repetitions. It also shortens outputs (16.5$\rightarrow$14.9 words), which raises the share of too-short outputs from 11.8\% to 15.5\%.
+
+\textbf{Limitations.} CPU training limited Model 1 to 50k pairs and one layer; misaligned references depress BLEU for all models.
+
+\section{Conclusion}
+A small attention GRU learns Urdu word order and some phrase translations but reaches only BLEU 5.1. The pretrained MarianMT
+is far stronger (25.7), partly because of probable train--test overlap. Next I would train on all 431k cleaned pairs on a
+GPU and fine-tune MarianMT on cleaned, de-duplicated data with a held-out test set checked for overlap.
+
+\unnumberedsection{AI Use Disclosure}
+\input{ai_disclosure}
+
+\begingroup\small
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}
+\bibitem{opus100} B.~Zhang, P.~Williams, I.~Titov, and R.~Sennrich, ``Improving massively multilingual neural machine translation and zero-shot translation,'' in \emph{ACL}, 2020.
+\bibitem{marian} J.~Tiedemann and S.~Thottingal, ``OPUS-MT: Building open translation services for the world,'' in \emph{EAMT}, 2020. Model card: Helsinki-NLP/opus-mt-en-ur.
+\bibitem{bahdanau} D.~Bahdanau, K.~Cho, and Y.~Bengio, ``Neural machine translation by jointly learning to align and translate,'' in \emph{ICLR}, 2015.
+\bibitem{spm} T.~Kudo and J.~Richardson, ``SentencePiece: A simple and language independent subword tokenizer,'' in \emph{EMNLP (Demo)}, 2018.
+\bibitem{sacrebleu} M.~Post, ``A call for clarity in reporting BLEU scores,'' in \emph{WMT}, 2018.
+\end{thebibliography}
+\endgroup
+\end{document}

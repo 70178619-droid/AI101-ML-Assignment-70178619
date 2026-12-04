@@ -1,0 +1,11 @@
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Model & BLEU & chrF & Len & 1--5 & 6--10 & 11--20 & 21+\\
+\midrule
+M1 greedy & 4.6 & 20.7 & 16.5 & 4.4 & 5.5 & 6.9 & 3.4\\
+M1 beam-4 & 5.1 & 20.9 & 14.9 & 4.6 & 6.6 & 8.0 & 3.9\\
+MarianMT & \textbf{25.7} & \textbf{46.4} & 23.1 & 27.9 & 25.0 & 24.8 & 26.0\\
+\midrule
+Reference & -- & -- & 21.6 & \multicolumn{4}{c}{}\\
+\bottomrule
+\end{tabular}
