@@ -19,8 +19,8 @@
 | B1 | Fraudulent job-posting detection | [B1_notebook.ipynb](B1_Fake_Job_Postings/B1_notebook.ipynb) | [PDF](B1_Fake_Job_Postings/report/ROLLNO_B1_Report.pdf) | LightGBM fraud F1 0.899, PR-AUC 0.961 |
 | B2 | Wine critic-score prediction | [B2_notebook.ipynb](B2_Wine_Reviews/B2_notebook.ipynb) | [PDF](B2_Wine_Reviews/report/ROLLNO_B2_Report.pdf) | LightGBM MAE 1.109 points, R² 0.788 |
 | B3 | Clothing review star rating | [B3_notebook.ipynb](B3_Clothing_Reviews/B3_notebook.ipynb) | [PDF](B3_Clothing_Reviews/report/ROLLNO_B3_Report.pdf) | Balanced LogReg macro-F1 0.492 (5-class), 0.653 (3-class) |
-| C1 | English → Urdu translation | [C1_notebook.ipynb](C1_English_Urdu_Translation/C1_notebook.ipynb) | [PDF](C1_English_Urdu_Translation/report/ROLLNO_C1_Report.pdf) | *pending: notebook ready, needs Hugging Face access to run* |
-| C2 | XSum news summarisation | [C2_notebook.ipynb](C2_News_Summarisation/C2_notebook.ipynb) | [PDF](C2_News_Summarisation/report/ROLLNO_C2_Report.pdf) | *pending: notebook ready, needs Hugging Face access to run* |
+| C1 | English → Urdu translation | [C1_notebook.ipynb](C1_English_Urdu_Translation/C1_notebook.ipynb) | [PDF](C1_English_Urdu_Translation/report/ROLLNO_C1_Report.pdf) | BiGRU+attention BLEU 5.1 / chrF 20.9; MarianMT BLEU 25.7 / chrF 46.4 |
+| C2 | XSum news summarisation | [C2_notebook.ipynb](C2_News_Summarisation/C2_notebook.ipynb) | [PDF](C2_News_Summarisation/report/ROLLNO_C2_Report.pdf) | t5-small ROUGE-1/2/L 28.6/8.1/22.0; 15 of 20 summaries hallucinate |
 | C3 | Flickr8k image captioning | [C3_notebook.ipynb](C3_Image_Captioning/C3_notebook.ipynb) | [PDF](C3_Image_Captioning/report/ROLLNO_C3_Report.pdf) | InceptionV3 + beam-5 BLEU-1 0.601, BLEU-4 0.196 |
 
 ## Repository layout
@@ -56,8 +56,11 @@ comes from these files (the results tables in the reports are generated from `re
 vectorisers, tokenisers and vocabularies are fitted on the training split only; each test set is used once.
 
 **Compute.** All notebooks were executed on a 2-core x86-64 CPU without a GPU (Python 3.13). Pool A and B run in
-1-30 minutes each. Pool C models were trained on CPU with the epoch budgets stated in each report; on a Colab/Kaggle GPU
-they run much faster (the code uses CUDA automatically when available).
+1-30 minutes each. Pool C models were trained on CPU with the budgets stated in each report (C1: 50k pairs, 5 epochs,
+64 min; C2: Model 1 3 epochs, 103 min, and t5-small 2 epochs on 3,000 articles, 56 min; C3: 81 min for both decoders). On a
+Colab/Kaggle GPU they run much faster (the code uses CUDA automatically when available). C1 and C2 checkpoint after
+every epoch (T5 every 100 steps) and cache decoded outputs in `data/work/`, so an interrupted run resumes instead of
+starting over; delete that folder to retrain from scratch.
 
 **Data sources.** Where the official host (UCI, Kaggle) was unreachable from the compute environment, the notebooks fall
 back to byte-identical public mirrors (CRAN packages for UCI tables, GitHub mirrors for Kaggle CSVs and Flickr8k). Each
