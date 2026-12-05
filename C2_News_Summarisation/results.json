@@ -1,0 +1,297 @@
+{
+  "seed": 42,
+  "python": "3.13.18",
+  "torch": "2.15.0+cu132",
+  "hardware": "x86_64 CPU, 2 cores, no GPU",
+  "official_sizes": {
+    "train": 204045,
+    "validation": 11332,
+    "test": 11334
+  },
+  "subset": [
+    20000,
+    1000,
+    1000
+  ],
+  "empty_docs_train": 3,
+  "stats": {
+    "doc_len": {
+      "mean": 442.5016,
+      "median": 353.0,
+      "p95": 1094.0499999999993
+    },
+    "sum_len": {
+      "mean": 24.3288,
+      "median": 24.0,
+      "p95": 34.0
+    },
+    "compression_ratio_mean": 18.99466063131889,
+    "novel_bigram_pct": 82.05500132846493,
+    "docs_longer_than_400": 42.88
+  },
+  "word_vocab_train": 98312,
+  "vocab_used": 25000,
+  "test_oov_rate": 0.02399562330911072,
+  "m1_params": 24594600,
+  "m1_train_seconds": 6190.04886841774,
+  "m1_history": {
+    "train": [
+      6.115589161082922,
+      5.183617838213177,
+      4.726874825955113
+    ],
+    "val": [
+      5.422533957491683,
+      4.980743863745668,
+      4.749570299574603
+    ]
+  },
+  "hp1": {
+    "embedding": 128,
+    "hidden": 256,
+    "encoder": "1-layer BiLSTM",
+    "decoder": "LSTM + Bahdanau attention",
+    "vocab": 25000,
+    "optimizer": "Adam",
+    "lr": 0.001,
+    "batch_size": 32,
+    "max_epochs": 3,
+    "patience": 2,
+    "grad_clip": 1.0,
+    "dropout": 0.3,
+    "max_doc": 400,
+    "max_sum": 40
+  },
+  "m1_decode_seconds": 139.70025539398193,
+  "hp2": {
+    "model": "t5-small (60M)",
+    "max_input": 512,
+    "max_target": 64,
+    "optimizer": "AdamW",
+    "lr": 0.0005,
+    "weight_decay": 0.01,
+    "batch_size": 8,
+    "micro_batch": 4,
+    "epochs": 2,
+    "warmup_steps": 50,
+    "beams": 4,
+    "no_repeat_ngram_size": 3,
+    "train_examples": 3000
+  },
+  "m2_params": 60506624,
+  "m2_train_seconds": 3385.5075867176056,
+  "m2_history": {
+    "train": [
+      2.9875558234850565,
+      2.5925532358487446
+    ],
+    "val": [
+      2.640064531326294,
+      2.611081133842468
+    ]
+  },
+  "m2_steps": 750,
+  "m2_decode_seconds": 690.5065364837646,
+  "results": {
+    "Lead-1": {
+      "rouge1": 16.210623059664925,
+      "rouge2": 1.594638134473227,
+      "rougeL": 11.965693567369774,
+      "avg_len_words": 20.091,
+      "repeated_trigram_rate": 0.004
+    },
+    "Model 1 (BiLSTM+attn)": {
+      "rouge1": 19.719966229885074,
+      "rouge2": 4.405743875856158,
+      "rougeL": 16.268483699290964,
+      "avg_len_words": 22.218,
+      "repeated_trigram_rate": 0.505
+    },
+    "Model 2 (t5-small FT)": {
+      "rouge1": 28.573418137920314,
+      "rouge2": 8.126547035078852,
+      "rougeL": 21.996376524765374,
+      "avg_len_words": 17.957,
+      "repeated_trigram_rate": 0.0
+    }
+  },
+  "ref_avg_len_words": 21.005,
+  "rouge2_by_doc_len": {
+    "Lead-1": {
+      "<=250": 1.6545960668486628,
+      "251-400": 1.6742499306503562,
+      "401-800": 1.3386320350629122,
+      ">800": 1.855486371380332
+    },
+    "Model 1 (BiLSTM+attn)": {
+      "<=250": 6.393715582263048,
+      "251-400": 3.344959774983952,
+      "401-800": 3.389170072995283,
+      ">800": 3.790320291901996
+    },
+    "Model 2 (t5-small FT)": {
+      "<=250": 9.82329904212918,
+      "251-400": 7.97620179958802,
+      "401-800": 7.144051147424261,
+      ">800": 6.209991304808685
+    }
+  },
+  "doc_len_bucket_counts": {
+    "<=250": 326,
+    "401-800": 284,
+    "251-400": 268,
+    ">800": 122
+  },
+  "summary_words_only_after_400_pct": 3.062067133221494,
+  "examples": [
+    {
+      "article": "Sarah Johnson was one of 21 women heading to Liverpool when their minibus was hit by a lorry on the M62.\nHer friend Bethany Jones, 18, was killed while Ms Johnson and several others were badly hurt.\nMinibus driver James Johnson was jailed for more than six years for causing Bethany's death, in April",
+      "ref": "A woman who was seriously hurt in a fatal hen party motorway crash is now helping other major trauma victims rebuild their lives.",
+      "lead1": "Sarah Johnson was one of 21 women heading to Liverpool when their minibus was hit by a lorry on the M62.",
+      "m1": "a woman has died after she was hit by a woman who was found dead .",
+      "m2": "A woman who was killed in a bus crash in Liverpool has said she was \"excited and giddy\" for the hen party."
+    },
+    {
+      "article": "A total of 1,400 tickets have sold out for the opening weekend at Bramall Hall in Stockport, Greater Manchester after renovation work began in 2014.\nStained glass windows and ceilings have been restored, while the public will be able to visit the dining room and butler's pantry for the first time.\nC",
+      "ref": "A Tudor manor house has reopened following a \u00a32.2m makeover.",
+      "lead1": "A total of 1,400 tickets have sold out for the opening weekend at Bramall Hall in Stockport, Greater Manchester after renovation work began in 2014.",
+      "m1": "the duke of the first time ' s longest - year - old boy has been found in the first time of the first time .",
+      "m2": "More than 1,400 tickets have been sold out for the opening weekend of Dunham Massey."
+    },
+    {
+      "article": "Two-year-old Lane Thomas Graves had been playing in the sand near the resort's Seven Seas Lagoon when he was dragged underwater by the creature.\nHis parents and older sister had been visiting the Grand Floridian resort in June 2016 from the state of Nebraska.\nThe lighthouse has been installed near t",
+      "ref": "Walt Disney World has unveiled a lighthouse memorial for a young boy who was killed by an alligator while on holiday at the Florida theme park.",
+      "lead1": "Two-year-old Lane Thomas Graves had been playing in the sand near the resort's Seven Seas Lagoon when he was dragged underwater by the creature.",
+      "m1": "a man has been killed in the us state of a man who died in the republic of the country .",
+      "m2": "Disney has installed a lighthouse to help spread awareness of the alligator boy's death, a museum has said."
+    },
+    {
+      "article": "Michelle O'Neill hosted a departmental breakfast at the Balmoral Show on Thursday morning.\nIn attendance was the Chinese consul general Madam Wang Shuying.\nChinese inspectors visited Northern Ireland pork plants in April as part of a process to approve local pork for export.\nMs O'Neill said she was ",
+      "ref": "The agriculture minister is to return to China next month as attempts to access markets there continue.",
+      "lead1": "Michelle O'Neill hosted a departmental breakfast at the Balmoral Show on Thursday morning.",
+      "m1": "northern ireland ' s northern ireland ' s northern ireland ' s northern ireland ' s northern ireland has said .",
+      "m2": "Northern Ireland's agriculture minister has attended the second day of the Balmoral Show."
+    },
+    {
+      "article": "Allsop, 25, made his Premier League debut in November 2015 and has spent time on loan at Coventry and Wycombe.\nCooke, 20, won the European Championship with England Under-17s in 2014 and scored four goals while on loan at Crewe last season.\nLeague One Blackpool have now signed nine players this summ",
+      "ref": "Blackpool have signed Bournemouth goalkeeper Ryan Allsop and midfielder Callum Cooke from Middlesbrough on season-long loans.",
+      "lead1": "Allsop, 25, made his Premier League debut in November 2015 and has spent time on loan at Coventry and Wycombe.",
+      "m1": "league one side have signed former england united striker michael duffy on a one - year contract on an undisclosed fee .",
+      "m2": "Blackpool have signed Blackpool midfielder John Allsop on a three-year deal."
+    }
+  ],
+  "hallucination": {
+    "n_checked": 20,
+    "n_hallucinated": 15,
+    "by_type": {
+      "wrong relation": 4,
+      "wrong entity": 3,
+      "wrong attribution": 2,
+      "invented details": 3,
+      "invented name": 1,
+      "contradiction": 2
+    },
+    "labels": {
+      "0": {
+        "hallucinated": true,
+        "type": "wrong relation",
+        "note": "says the woman speaking was killed; she survived (her friend died)"
+      },
+      "1": {
+        "hallucinated": true,
+        "type": "wrong entity",
+        "note": "names Dunham Massey; the reopened hall is Bramall Hall"
+      },
+      "2": {
+        "hallucinated": true,
+        "type": "wrong attribution",
+        "note": "attributes the statement to 'a museum'; it was Walt Disney World"
+      },
+      "3": {
+        "hallucinated": false,
+        "type": "",
+        "note": "minister attended second day of Balmoral Show: supported"
+      },
+      "4": {
+        "hallucinated": true,
+        "type": "invented details",
+        "note": "first name 'John' and a 'three-year deal' are not in the article (season loan)"
+      },
+      "5": {
+        "hallucinated": true,
+        "type": "invented name",
+        "note": "first name 'John' not in the article (it is Gordon Strachan)"
+      },
+      "6": {
+        "hallucinated": true,
+        "type": "wrong relation",
+        "note": "attaches the 4.5-year sentence to the uploading charge; that charge got 18 months"
+      },
+      "7": {
+        "hallucinated": true,
+        "type": "wrong relation",
+        "note": "'attempted murder' and the accused being stabbed; charge was attempted wounding of another man"
+      },
+      "8": {
+        "hallucinated": true,
+        "type": "invented details",
+        "note": "'Wakefield Sharks midfielder', 'Premiership' and 'knee injury' are not supported"
+      },
+      "9": {
+        "hallucinated": true,
+        "type": "wrong entity",
+        "note": "stadium 'in the borough of Coventry'; the talks concern the borough of Rugby"
+      },
+      "10": {
+        "hallucinated": true,
+        "type": "wrong relation",
+        "note": "makes the programmer with Asperger's the seller; he is the accused"
+      },
+      "11": {
+        "hallucinated": true,
+        "type": "contradiction",
+        "note": "says the engineer was satisfied it started in the timer/motor/drum; he was satisfied it did not"
+      },
+      "12": {
+        "hallucinated": false,
+        "type": "",
+        "note": "400,000+ comments to the FCC: supported"
+      },
+      "13": {
+        "hallucinated": false,
+        "type": "",
+        "note": "dedicated school web page: supported"
+      },
+      "14": {
+        "hallucinated": true,
+        "type": "wrong entity",
+        "note": "Cannes prize was for La Symphonie Pastorale, not Casablanca (she lost that role)"
+      },
+      "15": {
+        "hallucinated": false,
+        "type": "",
+        "note": "Catalan scientists automating match summaries: supported"
+      },
+      "16": {
+        "hallucinated": true,
+        "type": "invented details",
+        "note": "first name 'John', 'captain' and 'one-year deal' are not supported"
+      },
+      "17": {
+        "hallucinated": true,
+        "type": "contradiction",
+        "note": "says Surman extended with Norwich; he joined Bournemouth; first name 'James' invented"
+      },
+      "18": {
+        "hallucinated": true,
+        "type": "wrong attribution",
+        "note": "credits the reporter's analysis to Plaid Cymru's education spokesman"
+      },
+      "19": {
+        "hallucinated": false,
+        "type": "",
+        "note": "chancellor drops surplus target after referendum: supported"
+      }
+    }
+  }
+}

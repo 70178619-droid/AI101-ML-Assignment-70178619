@@ -1,0 +1,25 @@
+{
+  "method": "Each of the first 20 test summaries from Model 2 was read against its full article. A summary is marked as hallucinated if it states at least one fact (name, number, place, event, role or relation) that the article does not support or contradicts. Labels written with AI assistance (see AI disclosure).",
+  "labels": {
+    "0":  {"hallucinated": true,  "type": "wrong relation",   "note": "says the woman speaking was killed; she survived (her friend died)"},
+    "1":  {"hallucinated": true,  "type": "wrong entity",     "note": "names Dunham Massey; the reopened hall is Bramall Hall"},
+    "2":  {"hallucinated": true,  "type": "wrong attribution", "note": "attributes the statement to 'a museum'; it was Walt Disney World"},
+    "3":  {"hallucinated": false, "type": "",                 "note": "minister attended second day of Balmoral Show: supported"},
+    "4":  {"hallucinated": true,  "type": "invented details",  "note": "first name 'John' and a 'three-year deal' are not in the article (season loan)"},
+    "5":  {"hallucinated": true,  "type": "invented name",     "note": "first name 'John' not in the article (it is Gordon Strachan)"},
+    "6":  {"hallucinated": true,  "type": "wrong relation",    "note": "attaches the 4.5-year sentence to the uploading charge; that charge got 18 months"},
+    "7":  {"hallucinated": true,  "type": "wrong relation",    "note": "'attempted murder' and the accused being stabbed; charge was attempted wounding of another man"},
+    "8":  {"hallucinated": true,  "type": "invented details",  "note": "'Wakefield Sharks midfielder', 'Premiership' and 'knee injury' are not supported"},
+    "9":  {"hallucinated": true,  "type": "wrong entity",      "note": "stadium 'in the borough of Coventry'; the talks concern the borough of Rugby"},
+    "10": {"hallucinated": true,  "type": "wrong relation",    "note": "makes the programmer with Asperger's the seller; he is the accused"},
+    "11": {"hallucinated": true,  "type": "contradiction",     "note": "says the engineer was satisfied it started in the timer/motor/drum; he was satisfied it did not"},
+    "12": {"hallucinated": false, "type": "",                 "note": "400,000+ comments to the FCC: supported"},
+    "13": {"hallucinated": false, "type": "",                 "note": "dedicated school web page: supported"},
+    "14": {"hallucinated": true,  "type": "wrong entity",      "note": "Cannes prize was for La Symphonie Pastorale, not Casablanca (she lost that role)"},
+    "15": {"hallucinated": false, "type": "",                 "note": "Catalan scientists automating match summaries: supported"},
+    "16": {"hallucinated": true,  "type": "invented details",  "note": "first name 'John', 'captain' and 'one-year deal' are not supported"},
+    "17": {"hallucinated": true,  "type": "contradiction",     "note": "says Surman extended with Norwich; he joined Bournemouth; first name 'James' invented"},
+    "18": {"hallucinated": true,  "type": "wrong attribution", "note": "credits the reporter's analysis to Plaid Cymru's education spokesman"},
+    "19": {"hallucinated": false, "type": "",                 "note": "chancellor drops surplus target after referendum: supported"}
+  }
+}
