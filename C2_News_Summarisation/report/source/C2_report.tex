@@ -1,0 +1,168 @@
+\documentclass[10pt]{article}
+\usepackage{ai101report}
+\input{student}
+\taskid{C2}
+\tasktitle{Abstractive Summarisation of BBC News Articles (XSum)}
+\graphicspath{{./}{../../figures/}}
+\begin{document}
+\makereportheader
+
+\section{Introduction}
+Readers and news aggregators need one-line summaries of long articles. XSum makes this hard: each BBC article is paired with a
+single journalist-written sentence that rarely copies the article's wording, so extractive shortcuts fail. On a seeded
+20k/1k/1k sample I compared a Lead-1 baseline, an attention LSTM encoder--decoder trained from scratch, and a fine-tuned
+\texttt{t5-small}. \textbf{Main finding:} fine-tuned t5-small reaches ROUGE-1/2/L = 28.6/8.1/22.0, against 19.7/4.4/16.3 for my BiLSTM and 16.2/1.6/12.0 for Lead-1. However, 15 of 20 t5-small summaries I checked contain at least one fact the article does not support.
+
+\section{Problem Statement}
+Input: a news article $x$ (a token sequence, truncated). Output: a one-sentence summary $y$. The model learns $p(y_t\mid y_{<t},x)$
+with teacher forcing and cross-entropy. This is supervised sequence-to-sequence learning (text$\rightarrow$text). Success
+is measured by ROUGE-1/2/L F1 \cite{rouge} on 1,000 test articles, plus a manual check of hallucinated facts. Constraints:
+long inputs (median 353 tokens), highly abstractive targets, and training on a 2-core CPU without a GPU.
+
+\section{Dataset Used}
+XSum (Narayan, Cohen and Lapata 2018) \cite{xsum}, Hugging Face \texttt{EdinburghNLP/xsum}: 226,711 BBC articles
+(2010--2017) with their professionally written introductory sentence as the summary, split 204,045 / 11,332 / 11,334.
+\textbf{Sampling:} each official split was shuffled with seed 42 and the first 20,000 / 1,000 / 1,000 articles taken.
+\textbf{Preprocessing:} lower-casing and word/punctuation tokenisation for Model 1 (25k-word vocabulary from training text,
+other words $\rightarrow$ \texttt{<unk>}); T5's own SentencePiece tokenizer for Model 2. Three training articles are empty; they were kept because the official split contains them.
+
+\section{Dataset Statistics}
+\begin{table}[h]
+\centering\caption{Statistics of the 20k training sample (word tokens).}\label{tab:stats}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedleft\arraybackslash}p{0.42\columnwidth}@{}}
+\toprule
+Property & Value\\
+\midrule
+Articles: train / validation / test & 20,000 / 1,000 / 1,000\\
+Article length (mean / median / p95) & 442.5 / 353 / 1,094\\
+Summary length (mean / median / p95) & 24.3 / 24 / 34\\
+Compression ratio (mean) & 19.0\\
+Novel summary bigrams (5k articles) & 82.1\%\\
+Articles longer than 400 tokens & 42.9\%\\
+Word vocabulary (train) / used & 98,312 / 25,000\\
+Test OOV rate (25k vocab) & 2.4\%\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised seq2seq. \textbf{Lead-1:} the first sentence of the article. \textbf{Model 1:} shared word embedding (128)
+$\rightarrow$ 1-layer BiLSTM encoder (256 per direction) over the first 400 tokens $\rightarrow$ LSTM decoder (256) with
+Bahdanau attention, summaries capped at 40 tokens. Teacher forcing; early stopping on validation loss; beam 4 with
+\texttt{<unk>} blocked at decoding. \textbf{Model 2:} \texttt{t5-small} (60\,M parameters) \cite{t5}, input
+``summarize: '' + article truncated to 512 subwords, target 64; AdamW with linear warm-up and decay; beam 4 with
+\texttt{no\_repeat\_ngram\_size=3}.
+
+\subsection{Data Split Approach}
+The official XSum train/validation/test splits were sampled separately, so no article appears in two subsets. Model 1's
+vocabulary was built from the training sample only. Validation loss was used for early stopping (Model 1) and
+monitoring (Model 2). Each system decoded the 1,000 test articles once.
+
+\subsection{Parameter Settings}
+\begin{table}[h]
+\centering\caption{Training settings. CPU budget: Model 2 was fine-tuned for 2 epochs on the first 3,000 of the 20k training articles.}\label{tab:hp}
+\small
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.27\columnwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & Model 1 (BiLSTM+attn) & Model 2 (t5-small)\\
+\midrule
+Training data & 20,000 articles & 3,000 articles\\
+Optimiser, lr & Adam, $10^{-3}$ & AdamW, $5{\cdot}10^{-4}$, wd 0.01\\
+Batch, epochs & 32, max 3 (patience 2) & 8, 2 (750 steps)\\
+Dropout / clip & 0.3 / 1.0 & 0.1 (default) / 1.0\\
+Parameters & 24.6\,M & 60.5\,M\\
+Training time & 103 min (3 epochs) & 56 min\\
+Decoding (1,000 art.) & 2.3 min (beam 4) & 11.5 min (beam 4)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+\begin{table}[h]
+\centering\caption{Test results on 1,000 articles: ROUGE F1 (\%), mean length in words, and \% of outputs containing a repeated word trigram.}\label{tab:res}
+\small\setlength{\tabcolsep}{4pt}
+\input{tables/results}
+\end{table}
+
+\begin{table}[h]
+\centering\caption{ROUGE-2 by article length in word tokens (326 / 268 / 284 / 122 test articles per bucket).}\label{tab:len}
+\small\setlength{\tabcolsep}{3pt}
+\input{tables/bylen}
+\end{table}
+
+\begin{table*}[t]
+\centering\caption{Five test examples (the first five test articles). Article excerpts are shortened.}\label{tab:ex}
+\footnotesize\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Article excerpt & Reference & Model 1 (BiLSTM+attn) & Model 2 (t5-small FT)\\
+\midrule
+Sarah Johnson was one of 21 women heading to Liverpool when their minibus was hit by a lorry on the M62\ldots & A woman who was seriously hurt in a fatal hen party motorway crash is now helping other major trauma victims rebuild their lives. & a woman has died after she was hit by a woman who was found dead . & A woman who was killed in a bus crash in Liverpool has said she was ``excited and giddy'' for the hen party.\\
+A total of 1,400 tickets have sold out for the opening weekend at Bramall Hall in Stockport\ldots & A Tudor manor house has reopened following a \pounds2.2m makeover. & the duke of the first time ' s longest - year - old boy has been found in the first time of the first time . & More than 1,400 tickets have been sold out for the opening weekend of Dunham Massey.\\
+Two-year-old Lane Thomas Graves had been playing in the sand near the resort's Seven Seas Lagoon\ldots & Walt Disney World has unveiled a lighthouse memorial for a young boy who was killed by an alligator\ldots & a man has been killed in the us state of a man who died in the republic of the country . & Disney has installed a lighthouse to help spread awareness of the alligator boy's death, a museum has said.\\
+Michelle O'Neill hosted a departmental breakfast at the Balmoral Show on Thursday morning\ldots & The agriculture minister is to return to China next month as attempts to access markets there continue. & northern ireland ' s northern ireland ' s northern ireland ' s northern ireland ' s northern ireland has said . & Northern Ireland's agriculture minister has attended the second day of the Balmoral Show.\\
+Allsop, 25, made his Premier League debut in November 2015\ldots & Blackpool have signed Bournemouth goalkeeper Ryan Allsop and midfielder Callum Cooke\ldots on season-long loans. & league one side have signed former england united striker michael duffy on a one - year contract on an undisclosed fee . & Blackpool have signed Blackpool midfielder John Allsop on a three-year deal.\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{C2_loss.png}
+\caption{Loss curves. Model 1's validation loss is still falling after 3 epochs (CPU budget); t5-small's validation loss goes 2.64$\rightarrow$2.61.}
+\label{fig:loss}
+\end{figure}
+
+\subsection{Analysis}
+\textbf{Why does Lead-1 do so poorly on XSum?} XSum was built by taking each BBC article's bold introductory sentence
+as the summary and \emph{removing it from the article} \cite{xsum}. The article's first sentence is therefore what would
+normally be the second sentence of the story: it continues the news rather than summarising it. Summaries are also highly
+abstractive: 82.1\% of summary bigrams never occur in the article. Lead-1 gets ROUGE-2 of only 1.6 (Table~\ref{tab:res}), close to
+the Lead result reported by Narayan \emph{et al.}, whereas on CNN/DailyMail, where summaries reuse article sentences,
+lead baselines are hard to beat.
+
+\textbf{How many t5-small summaries hallucinate?} I read the first 20 Model 2 test summaries against their full articles.
+\textbf{15 of 20} contain at least one unsupported or contradicted fact (labels in \texttt{hallucination\_labels.json}). The
+errors are mostly \emph{wrong relations} (4: the injured speaker becomes the person ``killed''; the accused becomes the
+stabbing victim), \emph{wrong entities} (3: ``Dunham Massey'' instead of Bramall Hall, Casablanca instead of \emph{La Symphonie
+Pastorale}), \emph{invented details} (3: ``a three-year deal'', a knee injury), invented first names (``John'' Allsop, ``John''
+Strachan, ``James'' Surman), wrong attributions (2) and outright contradictions (2: ``satisfied it started in the timer'' when the
+engineer ruled the timer out). Because XSum references themselves contain facts that are not in the article, training rewards
+adding plausible content, a known effect on this dataset \cite{maynez}. ROUGE does not penalise any of these errors.
+
+\textbf{What does truncation cost?} 42.9\% of articles are longer than 400 tokens, but only 3.1\% of a reference's
+content words appear \emph{only} after token 400, so the BBC's inverted-pyramid style keeps the key facts early.
+ROUGE-2 of Model 2 still falls with article length (9.8 for $\leq$250 tokens, 6.2 above 800; Table~\ref{tab:len}), which
+reflects longer, multi-topic stories more than lost content. A 512-subword window covers about 400 words.
+
+\textbf{Do repeated phrases appear in Model 1, and why?} Yes: 50.5\% of Model 1 summaries contain a repeated word trigram
+(``northern ireland's northern ireland's \ldots''), against 0\% for t5-small, which forbids repeats with
+\texttt{no\_repeat\_ngram\_size=3}, and 0.4\% for Lead-1. The attention decoder has no coverage mechanism, so nothing stops it
+from attending to the same source positions again. After only 3 CPU epochs it is also under-trained (validation loss
+4.75 and falling), and its language model falls back on high-frequency BBC templates (``a man has been jailed for a court in
+court'' appears 5 times). Beam search with length normalisation favours these high-probability loops.
+
+\textbf{Limitations.} Model 2 was fine-tuned on only 3,000 articles and Model 1 for 3 epochs because of the CPU budget, so
+both scores are below published numbers. The hallucination count covers 20 summaries and was labelled with AI assistance.
+
+
+\section{Conclusion}
+Fine-tuned t5-small clearly beats a from-scratch BiLSTM and Lead-1 on ROUGE (R-2 8.1 vs 4.4 vs 1.6), but most of its
+summaries contain unsupported facts, so ROUGE alone overstates its usefulness. Next I would fine-tune on all 20k articles
+on a GPU, add a coverage or copy mechanism to Model 1, and measure factuality automatically (e.g.\ entailment-based scoring).
+
+\unnumberedsection{AI Use Disclosure}
+\input{ai_disclosure}
+
+\begingroup\small
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}
+\bibitem{xsum} S.~Narayan, S.~B. Cohen, and M.~Lapata, ``Don't give me the details, just the summary! Topic-aware convolutional neural networks for extreme summarization,'' in \emph{EMNLP}, 2018.
+\bibitem{t5} C.~Raffel \emph{et al.}, ``Exploring the limits of transfer learning with a unified text-to-text transformer,'' \emph{JMLR}, vol.~21, no.~140, 2020.
+\bibitem{rouge} C.-Y. Lin, ``ROUGE: A package for automatic evaluation of summaries,'' in \emph{ACL Workshop on Text Summarization Branches Out}, 2004.
+\bibitem{bahdanau} D.~Bahdanau, K.~Cho, and Y.~Bengio, ``Neural machine translation by jointly learning to align and translate,'' in \emph{ICLR}, 2015.
+\bibitem{maynez} J.~Maynez, S.~Narayan, B.~Bohnet, and R.~McDonald, ``On faithfulness and factuality in abstractive summarization,'' in \emph{ACL}, 2020.
+\end{thebibliography}
+\endgroup
+\end{document}

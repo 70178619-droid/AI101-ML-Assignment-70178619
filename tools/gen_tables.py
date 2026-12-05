@@ -130,8 +130,24 @@ def c1():
     write(t, "results.tex", "\\begin{tabular}{@{}lccccccc@{}}\n\\toprule\n" + head + "\n\\midrule\n" + "\n".join(rows) + f"\n\\midrule\nReference & -- & -- & {r['ref_avg_len_words']:.1f} & \\multicolumn{{4}}{{c}}{{}}\\\\\n\\bottomrule\n\\end{{tabular}}\n")
 
 
+def c2():
+    t = "C2_News_Summarisation"
+    r = json.load(open(os.path.join(ROOT, t, "results.json")))
+    ms = list(r["results"]); short = {"Lead-1": "Lead-1", "Model 1 (BiLSTM+attn)": "M1 BiLSTM+attn", "Model 2 (t5-small FT)": "M2 t5-small FT"}
+    f1 = lambda x: f"{x:.1f}"
+    cols = ["rouge1", "rouge2", "rougeL"]
+    b = {c: bold_best([r["results"][m][c] for m in ms], f1) for c in cols}
+    rows = [f"{short[m]} & " + " & ".join(b[c][i] for c in cols) + f" & {r['results'][m]['avg_len_words']:.1f} & {100 * r['results'][m]['repeated_trigram_rate']:.1f}\\\\" for i, m in enumerate(ms)]
+    rows.append(f"Reference & -- & -- & -- & {r['ref_avg_len_words']:.1f} & --\\\\")
+    write(t, "results.tex", "\\begin{tabular}{@{}lccccc@{}}\n\\toprule\nSystem & R-1 & R-2 & R-L & Len & Rep.\\%\\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+    bk = ["<=250", "251-400", "401-800", ">800"]
+    rows = [f"{short[m]} & " + " & ".join(f1(r["rouge2_by_doc_len"][m][k]) for k in bk) + "\\\\" for m in ms]
+    head = "System & " + " & ".join(f"{k.replace('<=', '$\\leq$').replace('>', '$>$').replace('-', '--')}" for k in bk) + "\\\\"
+    write(t, "bylen.tex", "\\begin{tabular}{@{}lcccc@{}}\n\\toprule\n" + head + "\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+
+
 if __name__ == "__main__":
-    for fn in [a2, a3, b1, b2, b3, c1, c3]:
+    for fn in [a2, a3, b1, b2, b3, c1, c2, c3]:
         try:
             fn(); print("ok", fn.__name__)
         except FileNotFoundError as e:
