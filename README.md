@@ -4,6 +4,7 @@
 |---|---|
 | **Name** | Dawood Mustafa |
 | **SAP ID** | 70178619 |
+| **GitHub** | [70178619-droid/AI101-ML-Assignment-70178619](https://github.com/70178619-droid/AI101-ML-Assignment-70178619) |
 | **Section** | SECTION |
 | **Course** | AI-101 Introduction to Artificial Intelligence, Fall 2026 (Dr. Muhammad Awais) |
 | **Graded tasks** | **A1** (Pool A), **B1** (Pool B), **C3** (Pool C) |
